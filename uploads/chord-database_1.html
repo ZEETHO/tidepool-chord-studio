@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Urban Chord Progressions — DAW-Ready Database</title>
+<style>
+  :root {
+    --bg: #0e0e12;
+    --panel: #17171f;
+    --panel-2: #1e1e28;
+    --border: #2a2a36;
+    --text: #f0efe9;
+    --muted: #8b8ba3;
+    --accent: #e6a23c;
+    --accent-hover: #f2b84a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text);
+               font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+               font-size: 15px; line-height: 1.5; }
+  header {
+    padding: 42px 32px 24px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #17171f 0%, #0e0e12 100%);
+  }
+  h1 { margin: 0 0 6px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .stats { margin-top: 14px; color: var(--muted); font-size: 13px; }
+  .stats b { color: var(--text); font-weight: 600; }
+
+  .controls {
+    padding: 20px 32px; background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  }
+  .search {
+    flex: 1; min-width: 200px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 9px 14px; border-radius: 8px;
+    font-size: 14px; outline: none;
+  }
+  .search:focus { border-color: var(--accent); }
+  select {
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 9px 14px; border-radius: 8px;
+    font-size: 14px; outline: none; cursor: pointer;
+  }
+  .toggle {
+    display: flex; background: var(--panel-2); border-radius: 8px;
+    padding: 3px; border: 1px solid var(--border);
+  }
+  .toggle button {
+    background: transparent; color: var(--muted); border: 0;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-weight: 500;
+  }
+  .toggle button.active { background: var(--accent); color: #1a1a1a; }
+
+  .genre-pills {
+    padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 8px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+  }
+  .pill {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    background: var(--panel-2); color: var(--muted); cursor: pointer;
+    border: 1px solid var(--border); font-weight: 500;
+    transition: all 0.15s;
+  }
+  .pill:hover { color: var(--text); }
+  .pill.active { color: #1a1a1a; font-weight: 600; }
+
+  .grid {
+    padding: 24px 32px;
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .card:hover { border-color: #3a3a4a; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .card-ref { font-size: 12px; color: var(--muted); font-style: italic; margin: 0 0 12px; }
+  .genre-tag {
+    padding: 3px 10px; border-radius: 6px; font-size: 11px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    color: #1a1a1a; flex-shrink: 0;
+  }
+  .meta { display: flex; gap: 14px; margin: 10px 0 14px; font-size: 12px; color: var(--muted); }
+  .meta b { color: var(--text); font-weight: 500; }
+  .roman {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 12px; color: var(--muted);
+    background: var(--panel-2); padding: 6px 10px; border-radius: 6px;
+    margin: 6px 0; border-left: 2px solid var(--accent);
+  }
+  .chords {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    font-size: 13px; color: var(--text); font-weight: 500;
+    background: var(--panel-2); padding: 8px 10px; border-radius: 6px;
+    margin: 6px 0;
+  }
+  .mood-tags { margin: 10px 0; }
+  .mood-tag {
+    display: inline-block; padding: 2px 8px; margin: 0 4px 4px 0;
+    background: var(--panel-2); color: var(--muted); font-size: 11px;
+    border-radius: 4px;
+  }
+  .dl-row { display: flex; gap: 8px; margin-top: 14px; }
+  .dl-btn {
+    flex: 1; padding: 9px 12px; border-radius: 7px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); cursor: pointer;
+    font-size: 12px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .dl-btn:hover { background: var(--accent); color: #1a1a1a; border-color: var(--accent); }
+  .dl-btn.primary { background: rgba(230,162,60,0.12); border-color: rgba(230,162,60,0.3); }
+  .dl-btn svg { width: 12px; height: 12px; }
+
+  .empty { padding: 60px; text-align: center; color: var(--muted); grid-column: 1 / -1; }
+
+  footer {
+    padding: 24px 32px; text-align: center; color: var(--muted); font-size: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 32px 20px 20px; }
+    h1 { font-size: 24px; }
+    .controls, .genre-pills, .grid { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Urban <span>Chord Progressions</span></h1>
+  <p class="sub">A DAW-ready database — funk, R&amp;B, jazz, gospel, hip-hop, neo-soul, and every color in between.</p>
+  <div class="stats"><b id="visible-count">49</b> of <b>49</b> progressions · <b>13</b> genres · MIDI in original keys and transposed to C</div>
+</header>
+
+<div class="controls">
+  <input type="text" class="search" id="search" placeholder="Search name, reference, mood, chord…" />
+  <select id="key-filter">
+    <option value="">All keys</option>
+    <option value="major">Major keys</option>
+    <option value="minor">Minor keys</option>
+  </select>
+  <div class="toggle">
+    <button id="btn-original" class="active">Original Key</button>
+    <button id="btn-c">In C</button>
+  </div>
+</div>
+
+<div class="genre-pills" id="genre-pills"></div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  Click a download button to save that progression as a MIDI file. Drop it straight into your DAW's piano roll.
+</footer>
+
+<script>
+const CATALOG = [{"id": "funk-cold-sweat", "name": "Cold Sweat Vamp", "genre": "Funk", "subgenre": "Classic Funk", "mood": ["gritty", "syncopated", "punchy"], "reference": "James Brown \u2013 'Cold Sweat'", "key": "D", "bpm": 112, "roman": "I7 \u2013 IV7 \u2013 I7 \u2013 I7", "chords_display": "D7 | G7 | D7 | D7", "midi_original": "midi/original/funk/funk-cold-sweat.mid", "midi_c": "midi/c_key/funk/funk-cold-sweat.mid"}, {"id": "funk-flashlight", "name": "P-Funk Minor Vamp", "genre": "Funk", "subgenre": "P-Funk", "mood": ["squelchy", "bouncy", "dark"], "reference": "Parliament \u2013 'Flash Light'", "key": "E minor", "bpm": 108, "roman": "im9 \u2013 IVm9", "chords_display": "Em9 | Am9", "midi_original": "midi/original/funk/funk-flashlight.mid", "midi_c": "midi/c_key/funk/funk-flashlight.mid"}, {"id": "funk-gfunk-nuthin", "name": "G-Funk Ride", "genre": "Funk", "subgenre": "G-Funk", "mood": ["laid-back", "west-coast", "cinematic"], "reference": "Dr. Dre \u2013 'Nuthin' But a G Thang' vibe", "key": "C minor", "bpm": 94, "roman": "im \u2013 VI \u2013 VII \u2013 im", "chords_display": "Cm | Ab | Bb | Cm", "midi_original": "midi/original/funk/funk-gfunk-nuthin.mid", "midi_c": "midi/c_key/funk/funk-gfunk-nuthin.mid"}, {"id": "funk-meters", "name": "Meters Syncopation", "genre": "Funk", "subgenre": "NOLA Funk", "mood": ["greasy", "pocket", "dance"], "reference": "The Meters \u2013 'Cissy Strut' vibe", "key": "C minor", "bpm": 100, "roman": "im7 \u2013 im7 \u2013 IV7 \u2013 V7", "chords_display": "Cm7 | Cm7 | F7 | G7", "midi_original": "midi/original/funk/funk-meters.mid", "midi_c": "midi/c_key/funk/funk-meters.mid"}, {"id": "funk-turnaround", "name": "Funk Turnaround", "genre": "Funk", "subgenre": "Soul-Funk", "mood": ["classy", "circular", "warm"], "reference": "'Get Down On It' family", "key": "Eb", "bpm": 104, "roman": "I7 \u2013 VI7 \u2013 II7 \u2013 V7", "chords_display": "Eb7 | C7 | F7 | Bb7", "midi_original": "midi/original/funk/funk-turnaround.mid", "midi_c": "midi/c_key/funk/funk-turnaround.mid"}, {"id": "funk-jamiroquai", "name": "Modern Funk Loop", "genre": "Funk", "subgenre": "Modern Funk", "mood": ["slick", "upbeat", "polished"], "reference": "Jamiroquai / Vulfpeck territory", "key": "F# minor", "bpm": 110, "roman": "im7 \u2013 IV9 \u2013 im7 \u2013 III7", "chords_display": "F#m7 | B9 | F#m7 | A7", "midi_original": "midi/original/funk/funk-jamiroquai.mid", "midi_c": "midi/c_key/funk/funk-jamiroquai.mid"}, {"id": "rnb-sunday-morning", "name": "Sunday Morning Warmth", "genre": "R&B", "subgenre": "Contemporary Soul", "mood": ["warm", "romantic", "bright"], "reference": "Maroon 5 \u2013 'Sunday Morning' family", "key": "D", "bpm": 94, "roman": "Imaj7 \u2013 iii7 \u2013 vi7 \u2013 V7", "chords_display": "Dmaj7 | F#m7 | Bm7 | A7", "midi_original": "midi/original/r-b/rnb-sunday-morning.mid", "midi_c": "midi/c_key/r-b/rnb-sunday-morning.mid"}, {"id": "rnb-motown", "name": "Motown Doo-Wop", "genre": "R&B", "subgenre": "Classic Motown", "mood": ["nostalgic", "sweet", "timeless"], "reference": "'Stand By Me' / 50s-60s soul", "key": "A", "bpm": 88, "roman": "I \u2013 vi \u2013 IV \u2013 V", "chords_display": "A | F#m | D | E", "midi_original": "midi/original/r-b/rnb-motown.mid", "midi_c": "midi/c_key/r-b/rnb-motown.mid"}, {"id": "rnb-90s-slow-jam", "name": "90s Slow Jam", "genre": "R&B", "subgenre": "90s R&B", "mood": ["sensual", "smooth", "late-night"], "reference": "Boyz II Men / Jodeci era", "key": "Ab", "bpm": 68, "roman": "Imaj9 \u2013 iii7 \u2013 vi9 \u2013 iim7 \u2013 V13", "chords_display": "Abmaj9 | Cm7 | Fm9 | Bbm7 | Eb13", "midi_original": "midi/original/r-b/rnb-90s-slow-jam.mid", "midi_c": "midi/c_key/r-b/rnb-90s-slow-jam.mid"}, {"id": "rnb-quiet-storm", "name": "Quiet Storm", "genre": "R&B", "subgenre": "Quiet Storm", "mood": ["sultry", "velvety", "midnight"], "reference": "Sade / Anita Baker", "key": "F# minor", "bpm": 76, "roman": "im9 \u2013 IVmaj9 \u2013 iim7b5 \u2013 V7alt", "chords_display": "F#m9 | Bmaj9 | G#m7b5 | C#7alt", "midi_original": "midi/original/r-b/rnb-quiet-storm.mid", "midi_c": "midi/c_key/r-b/rnb-quiet-storm.mid"}, {"id": "rnb-frank-ocean", "name": "Modern R&B Descent", "genre": "R&B", "subgenre": "Alt R&B", "mood": ["moody", "yearning", "cinematic"], "reference": "Frank Ocean / dvsn territory", "key": "A minor", "bpm": 80, "roman": "im \u2013 VII \u2013 VI \u2013 VII", "chords_display": "Am | G | F | G", "midi_original": "midi/original/r-b/rnb-frank-ocean.mid", "midi_c": "midi/c_key/r-b/rnb-frank-ocean.mid"}, {"id": "rnb-ballad", "name": "R&B Ballad Circular", "genre": "R&B", "subgenre": "Ballad", "mood": ["romantic", "lush", "tender"], "reference": "'End of the Road' feel", "key": "Db", "bpm": 64, "roman": "Imaj7 \u2013 iii7 \u2013 vi7 \u2013 iim7 \u2013 V7", "chords_display": "Dbmaj7 | Fm7 | Bbm7 | Ebm7 | Ab7", "midi_original": "midi/original/r-b/rnb-ballad.mid", "midi_c": "midi/c_key/r-b/rnb-ballad.mid"}, {"id": "neo-brown-sugar", "name": "Brown Sugar Groove", "genre": "Neo-Soul", "subgenre": "Classic Neo-Soul", "mood": ["hazy", "warm", "sensual"], "reference": "D'Angelo \u2013 'Brown Sugar'", "key": "E", "bpm": 90, "roman": "Imaj9 \u2013 IV9 \u2013 Imaj9", "chords_display": "Emaj9 | A9 | Emaj9", "midi_original": "midi/original/neo-soul/neo-brown-sugar.mid", "midi_c": "midi/c_key/neo-soul/neo-brown-sugar.mid"}, {"id": "neo-badu-modal", "name": "Badu Modal", "genre": "Neo-Soul", "subgenre": "Modal Neo-Soul", "mood": ["floating", "meditative", "hip"], "reference": "Erykah Badu vibe", "key": "D minor", "bpm": 86, "roman": "im11 \u2013 IVm9", "chords_display": "Dm11 | Gm9", "midi_original": "midi/original/neo-soul/neo-badu-modal.mid", "midi_c": "midi/c_key/neo-soul/neo-badu-modal.mid"}, {"id": "neo-glasper", "name": "Glasper Extended", "genre": "Neo-Soul", "subgenre": "Jazz-Soul", "mood": ["sophisticated", "harmonic", "spacious"], "reference": "Robert Glasper Experiment", "key": "F", "bpm": 82, "roman": "Imaj7#11 \u2013 iiim7 \u2013 VIm11 \u2013 IVmaj9", "chords_display": "Fmaj7#11 | Am7 | Dm11 | Bbmaj9", "midi_original": "midi/original/neo-soul/neo-glasper.mid", "midi_c": "midi/c_key/neo-soul/neo-glasper.mid"}, {"id": "neo-tritone-sub", "name": "Tritone Sub Turnaround", "genre": "Neo-Soul", "subgenre": "Advanced", "mood": ["clever", "chromatic", "jazz"], "reference": "Musiq Soulchild / Bilal", "key": "C", "bpm": 84, "roman": "Imaj9 \u2013 bIII9 \u2013 iim9 \u2013 bII9", "chords_display": "Cmaj9 | Eb9 | Dm9 | Db9", "midi_original": "midi/original/neo-soul/neo-tritone-sub.mid", "midi_c": "midi/c_key/neo-soul/neo-tritone-sub.mid"}, {"id": "neo-dorian-vamp", "name": "Dorian Neo Vamp", "genre": "Neo-Soul", "subgenre": "Modal", "mood": ["hip", "laid-back", "spacey"], "reference": "'The Light' \u2013 Common", "key": "A minor", "bpm": 88, "roman": "im9 \u2013 IV13", "chords_display": "Am9 | D13", "midi_original": "midi/original/neo-soul/neo-dorian-vamp.mid", "midi_c": "midi/c_key/neo-soul/neo-dorian-vamp.mid"}, {"id": "neo-descending", "name": "Neo Descending Bass", "genre": "Neo-Soul", "subgenre": "Ballad", "mood": ["reflective", "gentle", "tender"], "reference": "Lauryn Hill \u2013 'Ex-Factor' family", "key": "E minor", "bpm": 72, "roman": "im \u2013 V/vii \u2013 vi \u2013 iim7 \u2013 V7", "chords_display": "Em7 | D | Cmaj7 | F#m7b5 | B7", "midi_original": "midi/original/neo-soul/neo-descending.mid", "midi_c": "midi/c_key/neo-soul/neo-descending.mid"}, {"id": "jazz-251-major", "name": "Major ii-V-I", "genre": "Jazz", "subgenre": "Bebop", "mood": ["classic", "essential", "harmonic"], "reference": "Every standard ever", "key": "C", "bpm": 140, "roman": "iim7 \u2013 V7 \u2013 Imaj7", "chords_display": "Dm7 | G7 | Cmaj7", "midi_original": "midi/original/jazz/jazz-251-major.mid", "midi_c": "midi/c_key/jazz/jazz-251-major.mid"}, {"id": "jazz-251-minor", "name": "Minor ii-V-i (altered)", "genre": "Jazz", "subgenre": "Bebop", "mood": ["dark", "dramatic", "classic"], "reference": "'Autumn Leaves' minor cadence", "key": "A minor", "bpm": 132, "roman": "iim7b5 \u2013 V7alt \u2013 im7", "chords_display": "Bm7b5 | E7alt | Am7", "midi_original": "midi/original/jazz/jazz-251-minor.mid", "midi_c": "midi/c_key/jazz/jazz-251-minor.mid"}, {"id": "jazz-autumn-leaves", "name": "Autumn Leaves Cycle", "genre": "Jazz", "subgenre": "Standard", "mood": ["melancholic", "classic", "cycling"], "reference": "'Autumn Leaves'", "key": "G minor", "bpm": 126, "roman": "iim7 \u2013 V7 \u2013 Imaj7 \u2013 IVmaj7 \u2013 iim7b5 \u2013 V7 \u2013 im", "chords_display": "Cm7 | F7 | Bbmaj7 | Ebmaj7 | Am7b5 | D7alt | Gm7", "midi_original": "midi/original/jazz/jazz-autumn-leaves.mid", "midi_c": "midi/c_key/jazz/jazz-autumn-leaves.mid"}, {"id": "jazz-rhythm-changes", "name": "Rhythm Changes A", "genre": "Jazz", "subgenre": "Bebop", "mood": ["swinging", "uptempo", "standard"], "reference": "'I Got Rhythm' A section", "key": "Bb", "bpm": 180, "roman": "I \u2013 vi \u2013 ii \u2013 V (twice) \u2013 I7 \u2013 IV \u2013 iv \u2013 I", "chords_display": "Bbmaj7 | Gm7 | Cm7 | F7 | Bbmaj7 | Bb7 | Ebmaj7 | Ebm7", "midi_original": "midi/original/jazz/jazz-rhythm-changes.mid", "midi_c": "midi/c_key/jazz/jazz-rhythm-changes.mid"}, {"id": "jazz-so-what", "name": "So What Modal", "genre": "Jazz", "subgenre": "Modal", "mood": ["cool", "open", "spacious"], "reference": "Miles Davis \u2013 'So What'", "key": "D minor", "bpm": 136, "roman": "im11 (dorian) \u2013 bIIm11 (modulate)", "chords_display": "Dm11 | Ebm11 | Dm11", "midi_original": "midi/original/jazz/jazz-so-what.mid", "midi_c": "midi/c_key/jazz/jazz-so-what.mid"}, {"id": "jazz-bossa", "name": "Bossa Nova", "genre": "Jazz", "subgenre": "Bossa", "mood": ["sunny", "romantic", "laid-back"], "reference": "Jobim \u2013 'Girl from Ipanema' vibe", "key": "F", "bpm": 124, "roman": "Imaj7 \u2013 II7 \u2013 iim7 \u2013 V7", "chords_display": "Fmaj7 | G7 | Gm7 | C7", "midi_original": "midi/original/jazz/jazz-bossa.mid", "midi_c": "midi/c_key/jazz/jazz-bossa.mid"}, {"id": "jazz-coltrane-changes", "name": "Coltrane Changes", "genre": "Jazz", "subgenre": "Post-Bop", "mood": ["ambitious", "chromatic", "advanced"], "reference": "'Giant Steps' cycle", "key": "B", "bpm": 160, "roman": "Imaj7 \u2013 bVI7 \u2013 IVmaj7 \u2013 bII7 \u2013 VIImaj7", "chords_display": "Bmaj7 | D7 | Gmaj7 | Bb7 | Ebmaj7", "midi_original": "midi/original/jazz/jazz-coltrane-changes.mid", "midi_c": "midi/c_key/jazz/jazz-coltrane-changes.mid"}, {"id": "jazz-ballad", "name": "Jazz Ballad", "genre": "Jazz", "subgenre": "Ballad", "mood": ["intimate", "reflective", "slow"], "reference": "'Body and Soul' family", "key": "Db", "bpm": 60, "roman": "Imaj7 \u2013 vi7 \u2013 ii7 \u2013 V7 \u2013 iiim7 \u2013 VI7 \u2013 ii7 \u2013 V7", "chords_display": "Dbmaj7 | Bbm7 | Ebm7 | Ab7 | Fm7 | Bb7 | Ebm7 | Ab7", "midi_original": "midi/original/jazz/jazz-ballad.mid", "midi_c": "midi/c_key/jazz/jazz-ballad.mid"}, {"id": "hh-boombap", "name": "Boom Bap Loop", "genre": "Hip-Hop", "subgenre": "Boom Bap", "mood": ["gritty", "east-coast", "classic"], "reference": "Pete Rock / Premo territory", "key": "C minor", "bpm": 92, "roman": "im7 \u2013 VI9", "chords_display": "Cm7 | Ab9", "midi_original": "midi/original/hip-hop/hh-boombap.mid", "midi_c": "midi/c_key/hip-hop/hh-boombap.mid"}, {"id": "hh-lofi-jazzy", "name": "Lo-Fi Jazzy Loop", "genre": "Hip-Hop", "subgenre": "Lo-Fi", "mood": ["chill", "study", "nostalgic"], "reference": "Nujabes / J Dilla", "key": "F", "bpm": 78, "roman": "Imaj7 \u2013 iiim7 \u2013 vi9 \u2013 IVmaj7", "chords_display": "Fmaj7 | Am7 | Dm9 | Bbmaj7", "midi_original": "midi/original/hip-hop/hh-lofi-jazzy.mid", "midi_c": "midi/c_key/hip-hop/hh-lofi-jazzy.mid"}, {"id": "hh-trap-minor", "name": "Trap Minor Loop", "genre": "Hip-Hop", "subgenre": "Trap", "mood": ["dark", "tense", "cinematic"], "reference": "Modern trap / drill-adjacent", "key": "F minor", "bpm": 140, "roman": "im \u2013 VI \u2013 III \u2013 VII", "chords_display": "Fm | Db | Ab | Eb", "midi_original": "midi/original/hip-hop/hh-trap-minor.mid", "midi_c": "midi/c_key/hip-hop/hh-trap-minor.mid"}, {"id": "hh-dilla-loop", "name": "Dilla-Style Loop", "genre": "Hip-Hop", "subgenre": "Neo-Soul Hip-Hop", "mood": ["dusty", "offkilter", "warm"], "reference": "J Dilla / Slum Village", "key": "E minor", "bpm": 86, "roman": "im9 \u2013 IVmaj7#11", "chords_display": "Em9 | Amaj7#11", "midi_original": "midi/original/hip-hop/hh-dilla-loop.mid", "midi_c": "midi/c_key/hip-hop/hh-dilla-loop.mid"}, {"id": "hh-drill", "name": "Drill Progression", "genre": "Hip-Hop", "subgenre": "Drill", "mood": ["dark", "aggressive", "modern"], "reference": "UK / NY drill", "key": "G minor", "bpm": 140, "roman": "im \u2013 bII \u2013 VI \u2013 V", "chords_display": "Gm | Ab | Eb | D", "midi_original": "midi/original/hip-hop/hh-drill.mid", "midi_c": "midi/c_key/hip-hop/hh-drill.mid"}, {"id": "gospel-251-sus", "name": "Gospel 2-5-1 Suspended", "genre": "Gospel", "subgenre": "Contemporary Gospel", "mood": ["uplifting", "triumphant", "harmonic"], "reference": "Kirk Franklin / church cadence", "key": "Ab", "bpm": 76, "roman": "iim9 \u2013 V13sus \u2013 V13 \u2013 Imaj9", "chords_display": "Bbm9 | Eb13sus | Eb13 | Abmaj9", "midi_original": "midi/original/gospel/gospel-251-sus.mid", "midi_c": "midi/c_key/gospel/gospel-251-sus.mid"}, {"id": "gospel-shout", "name": "Gospel Shout", "genre": "Gospel", "subgenre": "Traditional", "mood": ["celebratory", "fast", "triumphant"], "reference": "Shout-band close-out", "key": "F", "bpm": 138, "roman": "I \u2013 IV \u2013 I \u2013 V \u2013 I", "chords_display": "F | Bb | F | C7 | F", "midi_original": "midi/original/gospel/gospel-shout.mid", "midi_c": "midi/c_key/gospel/gospel-shout.mid"}, {"id": "gospel-walkdown", "name": "Gospel Walk-Down", "genre": "Gospel", "subgenre": "Contemporary Gospel", "mood": ["soulful", "emotional", "descending"], "reference": "Kim Burrell / Fred Hammond", "key": "Bb", "bpm": 68, "roman": "Imaj7 \u2013 vii7 \u2013 vi7 \u2013 V7 \u2013 IV \u2013 iii7 \u2013 ii7 \u2013 V7", "chords_display": "Bbmaj7 | Am7b5 | Gm7 | F7 | Eb | Dm7 | Cm7 | F7", "midi_original": "midi/original/gospel/gospel-walkdown.mid", "midi_c": "midi/c_key/gospel/gospel-walkdown.mid"}, {"id": "gospel-modulation", "name": "Half-Step-Up Modulation", "genre": "Gospel", "subgenre": "Modulation", "mood": ["climactic", "emotional", "lift"], "reference": "Kirk Franklin key-change moment", "key": "G\u2192Ab", "bpm": 80, "roman": "Imaj9 \u2013 ii7 \u2013 V7 \u2192 new Imaj9", "chords_display": "Gmaj9 | Am7 | D13 | Abmaj9", "midi_original": "midi/original/gospel/gospel-modulation.mid", "midi_c": "midi/c_key/gospel/gospel-modulation.mid"}, {"id": "disco-classic", "name": "Classic Disco", "genre": "Disco", "subgenre": "Classic Disco", "mood": ["danceable", "joyful", "upbeat"], "reference": "'I Will Survive' family", "key": "A minor", "bpm": 120, "roman": "im7 \u2013 IV7 \u2013 VIImaj7 \u2013 IIImaj7 \u2013 VI \u2013 iim7b5 \u2013 V7 \u2013 im", "chords_display": "Am7 | D7 | Gmaj7 | Cmaj7 | F | Bm7b5 | E7 | Am", "midi_original": "midi/original/disco/disco-classic.mid", "midi_c": "midi/c_key/disco/disco-classic.mid"}, {"id": "disco-chic", "name": "Chic Vamp", "genre": "Disco", "subgenre": "Nile Rodgers", "mood": ["chunky", "danceable", "glossy"], "reference": "Chic \u2013 'Good Times'", "key": "E minor", "bpm": 112, "roman": "im9 \u2013 IV9", "chords_display": "Em9 | A9", "midi_original": "midi/original/disco/disco-chic.mid", "midi_c": "midi/c_key/disco/disco-chic.mid"}, {"id": "disco-turnaround", "name": "Disco Turnaround", "genre": "Disco", "subgenre": "Classic Disco", "mood": ["driving", "joyful", "upbeat"], "reference": "70s disco standard", "key": "C", "bpm": 118, "roman": "I \u2013 vi \u2013 IV \u2013 V", "chords_display": "Cmaj7 | Am7 | Fmaj7 | G7", "midi_original": "midi/original/disco/disco-turnaround.mid", "midi_c": "midi/c_key/disco/disco-turnaround.mid"}, {"id": "house-deep", "name": "Deep House Vamp", "genre": "House", "subgenre": "Deep House", "mood": ["hypnotic", "warm", "late-night"], "reference": "Larry Heard family", "key": "F minor", "bpm": 122, "roman": "im9 \u2013 IVm9", "chords_display": "Fm9 | Bbm9", "midi_original": "midi/original/house/house-deep.mid", "midi_c": "midi/c_key/house/house-deep.mid"}, {"id": "house-soulful", "name": "Soulful House", "genre": "House", "subgenre": "Soulful House", "mood": ["uplifting", "gospel-tinged", "warm"], "reference": "Masters at Work", "key": "D", "bpm": 124, "roman": "Imaj9 \u2013 IVmaj9 \u2013 V13 \u2013 Imaj9", "chords_display": "Dmaj9 | Gmaj9 | A13 | Dmaj9", "midi_original": "midi/original/house/house-soulful.mid", "midi_c": "midi/c_key/house/house-soulful.mid"}, {"id": "house-chicago", "name": "Chicago House Minor", "genre": "House", "subgenre": "Classic House", "mood": ["dark", "driving", "hypnotic"], "reference": "Marshall Jefferson vibe", "key": "A minor", "bpm": 126, "roman": "im \u2013 VII \u2013 VI \u2013 V", "chords_display": "Am | G | F | E7", "midi_original": "midi/original/house/house-chicago.mid", "midi_c": "midi/c_key/house/house-chicago.mid"}, {"id": "afro-fela", "name": "Fela-Style Vamp", "genre": "Afrobeat", "subgenre": "Classic Afrobeat", "mood": ["hypnotic", "polyrhythmic", "earthy"], "reference": "Fela Kuti", "key": "F minor", "bpm": 104, "roman": "im7 \u2013 IV7", "chords_display": "Fm7 | Bb7", "midi_original": "midi/original/afrobeat/afro-fela.mid", "midi_c": "midi/c_key/afrobeat/afro-fela.mid"}, {"id": "afro-modern", "name": "Modern Afrobeats", "genre": "Afrobeat", "subgenre": "Afrobeats", "mood": ["bright", "bouncy", "tropical"], "reference": "Wizkid / Burna Boy", "key": "Bb minor", "bpm": 104, "roman": "im \u2013 VI \u2013 III \u2013 VII", "chords_display": "Bbm | Gb | Db | Ab", "midi_original": "midi/original/afrobeat/afro-modern.mid", "midi_c": "midi/c_key/afrobeat/afro-modern.mid"}, {"id": "trap-weeknd", "name": "Dark Trap Soul", "genre": "Trap Soul", "subgenre": "Alt R&B", "mood": ["nocturnal", "brooding", "cinematic"], "reference": "The Weeknd", "key": "C# minor", "bpm": 100, "roman": "im \u2013 VII \u2013 VI \u2013 V", "chords_display": "C#m | B | A | G#7", "midi_original": "midi/original/trap-soul/trap-weeknd.mid", "midi_c": "midi/c_key/trap-soul/trap-weeknd.mid"}, {"id": "trap-bryson", "name": "Trap Soul Circular", "genre": "Trap Soul", "subgenre": "Modern R&B", "mood": ["moody", "romantic", "modern"], "reference": "Bryson Tiller / PARTYNEXTDOOR", "key": "G minor", "bpm": 88, "roman": "im \u2013 v \u2013 VI \u2013 iv", "chords_display": "Gm | Dm | Eb | Cm", "midi_original": "midi/original/trap-soul/trap-bryson.mid", "midi_c": "midi/c_key/trap-soul/trap-bryson.mid"}, {"id": "modal-dorian", "name": "Dorian Vamp", "genre": "Modal", "subgenre": "Dorian", "mood": ["cool", "modal", "hip"], "reference": "Herbie Hancock 'Cantaloupe' feel", "key": "D dorian", "bpm": 110, "roman": "im7 \u2013 IV7", "chords_display": "Dm7 | G7", "midi_original": "midi/original/modal/modal-dorian.mid", "midi_c": "midi/c_key/modal/modal-dorian.mid"}, {"id": "modal-phrygian", "name": "Phrygian Dark Vamp", "genre": "Modal", "subgenre": "Phrygian", "mood": ["exotic", "dark", "spanish"], "reference": "Spanish / flamenco-tinged jazz", "key": "E phrygian", "bpm": 100, "roman": "im \u2013 bII", "chords_display": "Em | F", "midi_original": "midi/original/modal/modal-phrygian.mid", "midi_c": "midi/c_key/modal/modal-phrygian.mid"}, {"id": "reggae-classic", "name": "Reggae One Drop", "genre": "Reggae", "subgenre": "Roots", "mood": ["laid-back", "warm", "sunny"], "reference": "Marley territory", "key": "A", "bpm": 76, "roman": "I \u2013 V \u2013 vi \u2013 IV", "chords_display": "A | E | F#m | D", "midi_original": "midi/original/reggae/reggae-classic.mid", "midi_c": "midi/c_key/reggae/reggae-classic.mid"}, {"id": "dnb-liquid", "name": "Liquid Drum & Bass", "genre": "Electronic", "subgenre": "Liquid DnB", "mood": ["floating", "warm", "cinematic"], "reference": "Calibre / LSB", "key": "A minor", "bpm": 174, "roman": "im9 \u2013 IVmaj9 \u2013 III7 \u2013 VI", "chords_display": "Am9 | Dmaj9 | C7 | F", "midi_original": "midi/original/electronic/dnb-liquid.mid", "midi_c": "midi/c_key/electronic/dnb-liquid.mid"}];
+const MIDI_BLOBS = {"funk-cold-sweat": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMILKIA/wMPQ29sZCBTd2VhdCBWYW1wAJBCUABFUABIUAAmUI8AgEJAAEVAAEhAACZAAJBHUABKUABNUAArUI8AgEdAAEpAAE1AACtAAJBCUABFUABIUAAmUI8AgEJAAEVAAEhAACZAAJBCUABFUABIUAAmUI8AgEJAAEVAAEhAACZAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMILKIA/wMPQ29sZCBTd2VhdCBWYW1wAJBAUABDUABGUAAkUI8AgEBAAENAAEZAACRAAJBFUABIUABLUAApUI8AgEVAAEhAAEtAAClAAJBAUABDUABGUAAkUI8AgEBAAENAAEZAACRAAJBAUABDUABGUAAkUI8AgEBAAENAAEZAACRAAP8vAA=="}, "funk-flashlight": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYgD/UQMIeiQA/wMRUC1GdW5rIE1pbm9yIFZhbXAAkDdQAD5QAEJQAEVQAChQjwCAN0AAPkAAQkAARUAAKEAAkDxQAENQAEdQAEpQAC1QjwCAPEAAQ0AAR0AASkAALUAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYgD/UQMIeiQA/wMRUC1GdW5rIE1pbm9yIFZhbXAAkDxQAENQAEdQAEpQAC1QjwCAPEAAQ0AAR0AASkAALUAAkEFQAEhQAExQAE9QADJQjwCAQUAASEAATEAAT0AAMkAA/y8A"}, "funk-gfunk-nuthin": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAhgD/UQMJvVoA/wMLRy1GdW5rIFJpZGUAkDBQADNQADdQACRQjwCAMEAAM0AAN0AAJEAAkDhQADxQAD9QACxQjwCAOEAAPEAAP0AALEAAkDpQAD5QAEFQAC5QjwCAOkAAPkAAQUAALkAAkDBQADNQADdQACRQjwCAMEAAM0AAN0AAJEAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAhgD/UQMJvVoA/wMLRy1GdW5rIFJpZGUAkC1QADBQADRQACFQjwCALUAAMEAANEAAIUAAkDVQADlQADxQAClQjwCANUAAOUAAPEAAKUAAkDdQADtQAD5QACtQjwCAN0AAO0AAPkAAK0AAkC1QADBQADRQACFQjwCALUAAMEAANEAAIUAA/y8A"}, "funk-meters": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMJJ8AA/wMSTWV0ZXJzIFN5bmNvcGF0aW9uAJA/UABDUABGUAAkUI8AgD9AAENAAEZAACRAAJA/UABDUABGUAAkUI8AgD9AAENAAEZAACRAAJBFUABIUABLUAApUIdAgEVAAEhAAEtAAClAAJBHUABKUABNUAArUIdAgEdAAEpAAE1AACtAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMJJ8AA/wMSTWV0ZXJzIFN5bmNvcGF0aW9uAJA8UABAUABDUAAhUI8AgDxAAEBAAENAACFAAJA8UABAUABDUAAhUI8AgDxAAEBAAENAACFAAJBCUABFUABIUAAmUIdAgEJAAEVAAEhAACZAAJBEUABHUABKUAAoUIdAgERAAEdAAEpAAChAAP8vAA=="}, "funk-turnaround": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAogD/UQMIzZsA/wMPRnVuayBUdXJuYXJvdW5kAJA3UAA9UABBUABIUAAnUIdAgDdAAD1AAEFAAEhAACdAAJA0UAA6UAA+UABFUAAkUIdAgDRAADpAAD5AAEVAACRAAJA5UAA/UABDUABKUAApUIdAgDlAAD9AAENAAEpAAClAAJA+UABEUABIUABPUAAuUIdAgD5AAERAAEhAAE9AAC5AAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAogD/UQMIzZsA/wMPRnVuayBUdXJuYXJvdW5kAJA0UAA6UAA+UABFUAAkUIdAgDRAADpAAD5AAEVAACRAAJAxUAA3UAA7UABCUAAhUIdAgDFAADdAADtAAEJAACFAAJA2UAA8UABAUABHUAAmUIdAgDZAADxAAEBAAEdAACZAAJA7UABBUABFUABMUAArUIdAgDtAAEFAAEVAAExAACtAAP8vAA=="}, "funk-jamiroquai": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAowD/UQMIUq8A/wMQTW9kZXJuIEZ1bmsgTG9vcACQOVAAQFAARFAAR1AAKlCPAIA5QABAQABEQABHQAAqQACQP1AARVAASVAAUFAAL1CPAIA/QABFQABJQABQQAAvQACQOVAAQFAARFAAR1AAKlCPAIA5QABAQABEQABHQAAqQACQPVAAQ1AAR1AATlAALVCPAIA9QABDQABHQABOQAAtQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAowD/UQMIUq8A/wMQTW9kZXJuIEZ1bmsgTG9vcACQPFAAQ1AAR1AASlAALVCPAIA8QABDQABHQABKQAAtQACQQlAASFAATFAAU1AAMlCPAIBCQABIQABMQABTQAAyQACQPFAAQ1AAR1AASlAALVCPAIA8QABDQABHQABKQAAtQACQQFAARlAASlAAUVAAMFCPAIBAQABGQABKQABRQAAwQAD/LwA="}, "rnb-sunday-morning": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqAD/UQMJvVoA/wMVU3VuZGF5IE1vcm5pbmcgV2FybXRoAJA2UAA9UABAUABCUAAmUI8AgDZAAD1AAEBAAEJAACZAAJA5UABAUABEUABHUAAqUI8AgDlAAEBAAERAAEdAACpAAJA+UABFUABJUABMUAAvUI8AgD5AAEVAAElAAExAAC9AAJA9UABDUABHUABOUAAtUI8AgD1AAENAAEdAAE5AAC1AAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqAD/UQMJvVoA/wMVU3VuZGF5IE1vcm5pbmcgV2FybXRoAJA0UAA7UAA+UABAUAAkUI8AgDRAADtAAD5AAEBAACRAAJA3UAA+UABCUABFUAAoUI8AgDdAAD5AAEJAAEVAAChAAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJA7UABBUABFUABMUAArUI8AgDtAAEFAAEVAAExAACtAAP8vAA=="}, "rnb-motown": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAiQD/UQMKZ1oA/wMOTW90b3duIERvby1Xb3AAkDlQAD1QAEBQAC1QjwCAOUAAPUAAQEAALUAAkDZQADlQAD1QACpQjwCANkAAOUAAPUAAKkAAkDJQADZQADlQACZQjwCAMkAANkAAOUAAJkAAkDRQADhQADtQAChQjwCANEAAOEAAO0AAKEAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAiQD/UQMKZ1oA/wMOTW90b3duIERvby1Xb3AAkDxQAEBQAENQADBQjwCAPEAAQEAAQ0AAMEAAkDlQADxQAEBQAC1QjwCAOUAAPEAAQEAALUAAkDVQADlQADxQAClQjwCANUAAOUAAPEAAKUAAkDdQADtQAD5QACtQjwCAN0AAO0AAPkAAK0AA/y8A"}, "rnb-90s-slow-jam": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAwAD/UQMNdrEA/wMMOTBzIFNsb3cgSmFtAJA8UABDUABGUABIUAAsUI8AgDxAAENAAEZAAEhAACxAAJAzUAA6UAA+UABBUAAkUI8AgDNAADpAAD5AAEFAACRAAJA4UAA/UABDUABGUAApUI8AgDhAAD9AAENAAEZAAClAAJA9UABEUABIUABLUAAuUIdAgD1AAERAAEhAAEtAAC5AAJA3UAA9UABBUABIUAAnUIdAgDdAAD1AAEFAAEhAACdAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAwAD/UQMNdrEA/wMMOTBzIFNsb3cgSmFtAJBAUABHUABKUABMUAAwUI8AgEBAAEdAAEpAAExAADBAAJA3UAA+UABCUABFUAAoUI8AgDdAAD5AAEJAAEVAAChAAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJBBUABIUABMUABPUAAyUIdAgEFAAEhAAExAAE9AADJAAJA7UABBUABFUABMUAArUIdAgDtAAEFAAEVAAExAACtAAP8vAA=="}, "rnb-quiet-storm": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAApAD/UQMMC+IA/wMLUXVpZXQgU3Rvcm0AkDlQAEBQAERQAEdQACpQjwCAOUAAQEAAREAAR0AAKkAAkD9QAEZQAElQAEtQAC9QjwCAP0AARkAASUAAS0AAL0AAkDhQADtQAD5QAEJQACxQh0CAOEAAO0AAPkAAQkAALEAAkDFQADVQADhQADtQAEBQACVQh0CAMUAANUAAOEAAO0AAQEAAJUAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAApAD/UQMMC+IA/wMLUXVpZXQgU3Rvcm0AkDxQAENQAEdQAEpQAC1QjwCAPEAAQ0AAR0AASkAALUAAkEJQAElQAExQAE5QADJQjwCAQkAASUAATEAATkAAMkAAkDtQAD5QAEFQAEVQAC9Qh0CAO0AAPkAAQUAARUAAL0AAkDRQADhQADtQAD5QAENQAChQh0CANEAAOEAAO0AAPkAAQ0AAKEAA/y8A"}, "rnb-frank-ocean": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMLcbAA/wMSTW9kZXJuIFImQiBEZXNjZW50AJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMLcbAA/wMSTW9kZXJuIFImQiBEZXNjZW50AJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAP8vAA=="}, "rnb-ballad": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMOThwA/wMTUiZCIEJhbGxhZCBDaXJjdWxhcgCQNVAAPFAAP1AAQVAAJVCHQIA1QAA8QAA/QABBQAAlQACQOFAAP1AAQ1AARlAAKVCHQIA4QAA/QABDQABGQAApQACQPVAARFAASFAAS1AALlCHQIA9QABEQABIQABLQAAuQACQNlAAPVAAQVAARFAAJ1CHQIA2QAA9QABBQABEQAAnQACQPFAAQlAARlAATVAALFCPAIA8QABCQABGQABNQAAsQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMOThwA/wMTUiZCIEJhbGxhZCBDaXJjdWxhcgCQNFAAO1AAPlAAQFAAJFCHQIA0QAA7QAA+QABAQAAkQACQN1AAPlAAQlAARVAAKFCHQIA3QAA+QABCQABFQAAoQACQPFAAQ1AAR1AASlAALVCHQIA8QABDQABHQABKQAAtQACQNVAAPFAAQFAAQ1AAJlCHQIA1QAA8QABAQABDQAAmQACQO1AAQVAARVAATFAAK1CPAIA7QABBQABFQABMQAArQAD/LwA="}, "neo-brown-sugar": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAhAD/UQMKLCsA/wMSQnJvd24gU3VnYXIgR3Jvb3ZlAJA4UAA/UABCUABEUAAoUI8AgDhAAD9AAEJAAERAAChAAJA9UABDUABHUABOUAAtUI8AgD1AAENAAEdAAE5AAC1AAJA4UAA/UABCUABEUAAoUJ4AgDhAAD9AAEJAAERAAChAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAhAD/UQMKLCsA/wMSQnJvd24gU3VnYXIgR3Jvb3ZlAJA0UAA7UAA+UABAUAAkUI8AgDRAADtAAD5AAEBAACRAAJA5UAA/UABDUABKUAApUI8AgDlAAD9AAENAAEpAAClAAJA0UAA7UAA+UABAUAAkUJ4AgDRAADtAAD5AAEBAACRAAP8vAA=="}, "neo-badu-modal": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAWwD/UQMKpUoA/wMKQmFkdSBNb2RhbACQNVAAPFAAQFAAQ1AAJlCeAIA1QAA8QABAQABDQAAmQACQOlAAQVAARVAASFAAK1CeAIA6QABBQABFQABIQAArQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAWwD/UQMKpUoA/wMKQmFkdSBNb2RhbACQMFAAN1AAO1AAPlAAIVCeAIAwQAA3QAA7QAA+QAAhQACQNVAAPFAAQFAAQ1AAJlCeAIA1QAA8QABAQABDQAAmQAD/LwA="}, "neo-glasper": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMLKjsA/wMQR2xhc3BlciBFeHRlbmRlZACQNVAAOVAAPFAAQFAAR1AAKVCPAIA1QAA5QAA8QABAQABHQAApQACQPFAAQ1AAR1AASlAALVCPAIA8QABDQABHQABKQAAtQACQNVAAPFAAQFAAQ1AAJlCPAIA1QAA8QABAQABDQAAmQACQPlAARVAASFAASlAALlCPAIA+QABFQABIQABKQAAuQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMLKjsA/wMQR2xhc3BlciBFeHRlbmRlZACQMFAANFAAN1AAO1AAQlAAJFCPAIAwQAA0QAA3QAA7QABCQAAkQACQN1AAPlAAQlAARVAAKFCPAIA3QAA+QABCQABFQAAoQACQMFAAN1AAO1AAPlAAIVCPAIAwQAA3QAA7QAA+QAAhQACQOVAAQFAAQ1AARVAAKVCPAIA5QABAQABDQABFQAApQAD/LwA="}, "neo-tritone-sub": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMK5i4A/wMWVHJpdG9uZSBTdWIgVHVybmFyb3VuZACQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQACQN1AAPVAAQVAASFAAJ1CPAIA3QAA9QABBQABIQAAnQACQNVAAPFAAQFAAQ1AAJlCPAIA1QAA8QABAQABDQAAmQACQNVAAO1AAP1AARlAAJVCPAIA1QAA7QAA/QABGQAAlQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMK5i4A/wMWVHJpdG9uZSBTdWIgVHVybmFyb3VuZACQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQACQN1AAPVAAQVAASFAAJ1CPAIA3QAA9QABBQABIQAAnQACQNVAAPFAAQFAAQ1AAJlCPAIA1QAA8QABAQABDQAAmQACQNVAAO1AAP1AARlAAJVCPAIA1QAA7QAA/QABGQAAlQAD/LwA="}, "neo-dorian-vamp": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYAD/UQMKZ1oA/wMPRG9yaWFuIE5lbyBWYW1wAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJA2UAA8UABAUABHUAAmUI8AgDZAADxAAEBAAEdAACZAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYAD/UQMKZ1oA/wMPRG9yaWFuIE5lbyBWYW1wAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJA2UAA8UABAUABHUAAmUI8AgDZAADxAAEBAAEdAACZAAP8vAA=="}, "neo-descending": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMMtzUA/wMTTmVvIERlc2NlbmRpbmcgQmFzcwCQN1AAPlAAQlAARVAAKFCPAIA3QAA+QABCQABFQAAoQACQMlAANlAAOVAAJlCPAIAyQAA2QAA5QAAmQACQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQACQNlAAOVAAPFAAQFAAKlCHQIA2QAA5QAA8QABAQAAqQACQO1AAP1AAQlAARVAASlAAL1CHQIA7QAA/QABCQABFQABKQAAvQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMMtzUA/wMTTmVvIERlc2NlbmRpbmcgQmFzcwCQPFAAQ1AAR1AASlAALVCPAIA8QABDQABHQABKQAAtQACQN1AAO1AAPlAAK1CPAIA3QAA7QAA+QAArQACQOVAAQFAAQ1AARVAAKVCPAIA5QABAQABDQABFQAApQACQO1AAPlAAQVAARVAAL1CHQIA7QAA+QABBQABFQAAvQACQQFAARFAAR1AASlAAT1AANFCHQIBAQABEQABHQABKQABPQAA0QAD/LwA="}, "jazz-251-major": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAbAD/UQMGihsA/wMMTWFqb3IgaWktVi1JAJA8UABAUABBUAAmUI8AgDxAAEBAAEFAACZAAJBBUABFUABHUAArUI8AgEFAAEVAAEdAACtAAJA7UAA+UABAUAAkUJ4AgDtAAD5AAEBAACRAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAbAD/UQMGihsA/wMMTWFqb3IgaWktVi1JAJA8UABAUABBUAAmUI8AgDxAAEBAAEFAACZAAJBBUABFUABHUAArUI8AgEFAAEVAAEdAACtAAJA7UAA+UABAUAAkUJ4AgDtAAD5AAEBAACRAAP8vAA=="}, "jazz-251-minor": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjgD/UQMG75EA/wMWTWlub3IgaWktVi1pIChhbHRlcmVkKQCQO1AAPlAAQVAARVAAL1CPAIA7QAA+QABBQABFQAAvQACQNFAAOFAAO1AAPlAAQ1AAKFCPAIA0QAA4QAA7QAA+QABDQAAoQACQQ1AAR1AASFAATFAALVCeAIBDQABHQABIQABMQAAtQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjgD/UQMG75EA/wMWTWlub3IgaWktVi1pIChhbHRlcmVkKQCQO1AAPlAAQVAARVAAL1CPAIA7QAA+QABBQABFQAAvQACQNFAAOFAAO1AAPlAAQ1AAKFCPAIA0QAA4QAA7QAA+QABDQAAoQACQQ1AAR1AASFAATFAALVCeAIBDQABHQABIQABMQAAtQAD/LwA="}, "jazz-autumn-leaves": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAA9wD/UQMHRB4A/wMTQXV0dW1uIExlYXZlcyBDeWNsZQCQOlAAPlAAP1AAJFCPAIA6QAA+QAA/QAAkQACQP1AAQ1AARVAAKVCPAIA/QABDQABFQAApQACQRVAASFAASlAALlCPAIBFQABIQABKQAAuQACQPlAAQVAAQ1AAJ1CPAIA+QABBQABDQAAnQACQOVAAPFAAP1AAQ1AALVCPAIA5QAA8QAA/QABDQAAtQACQMlAANlAAOVAAPFAAP1AAJlCPAIAyQAA2QAA5QAA8QAA/QAAmQACQQVAARVAARlAASlAAK1CeAIBBQABFQABGQABKQAArQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAA9wD/UQMHRB4A/wMTQXV0dW1uIExlYXZlcyBDeWNsZQCQPFAAQFAAQVAAJlCPAIA8QABAQABBQAAmQACQQVAARVAAR1AAK1CPAIBBQABFQABHQAArQACQR1AASlAATFAAMFCPAIBHQABKQABMQAAwQACQQFAAQ1AARVAAKVCPAIBAQABDQABFQAApQACQO1AAPlAAQVAARVAAL1CPAIA7QAA+QABBQABFQAAvQACQNFAAOFAAO1AAPlAAQVAAKFCPAIA0QAA4QAA7QAA+QABBQAAoQACQQ1AAR1AASFAATFAALVCeAIBDQABHQABIQABMQAAtQAD/LwA="}, "jazz-rhythm-changes": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAA9wD/UQMFFhUA/wMQUmh5dGhtIENoYW5nZXMgQQCQRVAASFAASlAALlCHQIBFQABIQABKQAAuQACQQVAARVAARlAAK1CHQIBBQABFQABGQAArQACQOlAAPlAAP1AAJFCHQIA6QAA+QAA/QAAkQACQP1AAQ1AARVAAKVCHQIA/QABDQABFQAApQACQRVAASFAASlAALlCHQIBFQABIQABKQAAuQACQRFAASFAASlAALlCHQIBEQABIQABKQAAuQACQPlAAQVAAQ1AAJ1CHQIA+QABBQABDQAAnQACQPVAAQVAAQlAAJ1CHQIA9QABBQABCQAAnQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAA9wD/UQMFFhUA/wMQUmh5dGhtIENoYW5nZXMgQQCQR1AASlAATFAAMFCHQIBHQABKQABMQAAwQACQQ1AAR1AASFAALVCHQIBDQABHQABIQAAtQACQPFAAQFAAQVAAJlCHQIA8QABAQABBQAAmQACQQVAARVAAR1AAK1CHQIBBQABFQABHQAArQACQR1AASlAATFAAMFCHQIBHQABKQABMQAAwQACQRlAASlAATFAAMFCHQIBGQABKQABMQAAwQACQQFAAQ1AARVAAKVCHQIBAQABDQABFQAApQACQP1AAQ1AARFAAKVCHQIA/QABDQABEQAApQAD/LwA="}, "jazz-so-what": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAfwD/UQMGu1gA/wMNU28gV2hhdCBNb2RhbACQPFAAQFAAQVAARVAAJlC8AIA8QABAQABBQABFQAAmQACQPVAAQVAAQlAARlAAJ1CeAIA9QABBQABCQABGQAAnQACQPFAAQFAAQVAARVAAJlCeAIA8QABAQABBQABFQAAmQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAfwD/UQMGu1gA/wMNU28gV2hhdCBNb2RhbACQN1AAO1AAPFAAQFAAIVC8AIA3QAA7QAA8QABAQAAhQACQOFAAPFAAPVAAQVAAIlCeAIA4QAA8QAA9QABBQAAiQACQN1AAO1AAPFAAQFAAIVCeAIA3QAA7QAA8QABAQAAhQAD/LwA="}, "jazz-bossa": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAkQD/UQMHYh8A/wMKQm9zc2EgTm92YQCQQFAAQ1AARVAAKVCPAIBAQABDQABFQAApQACQQVAARVAAR1AATFAAK1CPAIBBQABFQABHQABMQAArQACQQVAARVAARlAAK1CPAIBBQABFQABGQAArQACQOlAAPlAAQFAARVAAJFCPAIA6QAA+QABAQABFQAAkQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAkQD/UQMHYh8A/wMKQm9zc2EgTm92YQCQO1AAPlAAQFAAJFCPAIA7QAA+QABAQAAkQACQPFAAQFAAQlAAR1AAJlCPAIA8QABAQABCQABHQAAmQACQPFAAQFAAQVAAJlCPAIA8QABAQABBQAAmQACQNVAAOVAAO1AAQFAAH1CPAIA1QAA5QAA7QABAQAAfQAD/LwA="}, "jazz-coltrane-changes": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAApgD/UQMFuNgA/wMQQ29sdHJhbmUgQ2hhbmdlcwCQRlAASVAAS1AAL1CHQIBGQABJQABLQAAvQACQPFAAQFAAQlAAJlCHQIA8QABAQABCQAAmQACQQlAARVAAR1AAK1CHQIBCQABFQABHQAArQACQRFAASFAASlAALlCHQIBEQABIQABKQAAuQACQPlAAQVAAQ1AAJ1CPAIA+QABBQABDQAAnQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAApgD/UQMFuNgA/wMQQ29sdHJhbmUgQ2hhbmdlcwCQR1AASlAATFAAMFCHQIBHQABKQABMQAAwQACQPVAAQVAAQ1AAJ1CHQIA9QABBQABDQAAnQACQQ1AARlAASFAALFCHQIBDQABGQABIQAAsQACQRVAASVAAS1AAL1CHQIBFQABJQABLQAAvQACQP1AAQlAARFAAKFCPAIA/QABCQABEQAAoQAD/LwA="}, "jazz-ballad": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAABIgD/UQMPQkAA/wMLSmF6eiBCYWxsYWQAkDxQAD9QAEFQAEZQACVQh0CAPEAAP0AAQUAARkAAJUAAkERQAEhQAElQAE1QAC5Qh0CAREAASEAASUAATUAALkAAkD1QAEFQAEJQAEZQACdQh0CAPUAAQUAAQkAARkAAJ0AAkEJQAEZQAEhQAE1QACxQh0CAQkAARkAASEAATUAALEAAkD9QAENQAERQAClQh0CAP0AAQ0AAREAAKUAAkDpQAD5QAEFQAERQAEdQAC5Qh0CAOkAAPkAAQUAAREAAR0AALkAAkD1QAEFQAEJQAEZQACdQh0CAPUAAQUAAQkAARkAAJ0AAkEJQAEZQAEhQAE1QACxQh0CAQkAARkAASEAATUAALEAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAABIgD/UQMPQkAA/wMLSmF6eiBCYWxsYWQAkDtQAD5QAEBQAEVQACRQh0CAO0AAPkAAQEAARUAAJEAAkENQAEdQAEhQAExQAC1Qh0CAQ0AAR0AASEAATEAALUAAkDxQAEBQAEFQAEVQACZQh0CAPEAAQEAAQUAARUAAJkAAkEFQAEVQAEdQAExQACtQh0CAQUAARUAAR0AATEAAK0AAkD5QAEJQAENQAChQh0CAPkAAQkAAQ0AAKEAAkDlQAD1QAEBQAENQAEZQAC1Qh0CAOUAAPUAAQEAAQ0AARkAALUAAkDxQAEBQAEFQAEVQACZQh0CAPEAAQEAAQUAARUAAJkAAkEFQAEVQAEdQAExQACtQh0CAQUAARUAAR0AATEAAK0AA/y8A"}, "hh-boombap": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAXgD/UQMJ844A/wMNQm9vbSBCYXAgTG9vcACQMFAAM1AAN1AAOlAAJFCeAIAwQAAzQAA3QAA6QAAkQACQPFAAQlAARlAATVAALFCeAIA8QABCQABGQABNQAAsQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAXgD/UQMJ844A/wMNQm9vbSBCYXAgTG9vcACQLVAAMFAANFAAN1AAIVCeAIAtQAAwQAA0QAA3QAAhQACQOVAAP1AAQ1AASlAAKVCeAIA5QAA/QABDQABKQAApQAD/LwA="}, "hh-lofi-jazzy": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAowD/UQMLvM8A/wMQTG8tRmkgSmF6enkgTG9vcACQOVAAQFAAQ1AARVAAKVCPAIA5QABAQABDQABFQAApQACQPFAAQ1AAR1AASlAALVCPAIA8QABDQABHQABKQAAtQACQNVAAPFAAQFAAQ1AAJlCPAIA1QAA8QABAQABDQAAmQACQPlAARVAASFAASlAALlCPAIA+QABFQABIQABKQAAuQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAowD/UQMLvM8A/wMQTG8tRmkgSmF6enkgTG9vcACQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQACQN1AAPlAAQlAARVAAKFCPAIA3QAA+QABCQABFQAAoQACQMFAAN1AAO1AAPlAAIVCPAIAwQAA3QAA7QAA+QAAhQACQOVAAQFAAQ1AARVAAKVCPAIA5QABAQABDQABFQAApQAD/LwA="}, "hh-trap-minor": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMGihsA/wMPVHJhcCBNaW5vciBMb29wAJA1UAA4UAA8UAApUI8AgDVAADhAADxAAClAAJAxUAA1UAA4UAAlUI8AgDFAADVAADhAACVAAJA4UAA8UAA/UAAsUI8AgDhAADxAAD9AACxAAJAzUAA3UAA6UAAnUI8AgDNAADdAADpAACdAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMGihsA/wMPVHJhcCBNaW5vciBMb29wAJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAJA8UABAUABDUAAwUI8AgDxAAEBAAENAADBAAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAP8vAA=="}, "hh-dilla-loop": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAZwD/UQMKpUoA/wMQRGlsbGEtU3R5bGUgTG9vcACQN1AAPlAAQlAARVAAKFCeAIA3QAA+QABCQABFQAAoQACQOVAAPVAAQFAARFAAS1AALVCeAIA5QAA9QABAQABEQABLQAAtQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAZwD/UQMKpUoA/wMQRGlsbGEtU3R5bGUgTG9vcACQPFAAQ1AAR1AASlAALVCeAIA8QABDQABHQABKQAAtQACQPlAAQlAARVAASVAAUFAAMlCeAIA+QABCQABFQABJQABQQAAyQAD/LwA="}, "hh-drill": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjAD/UQMGihsA/wMRRHJpbGwgUHJvZ3Jlc3Npb24AkDdQADpQAD5QACtQjwCAN0AAOkAAPkAAK0AAkDhQADxQAD9QACxQjwCAOEAAPEAAP0AALEAAkDNQADdQADpQACdQjwCAM0AAN0AAOkAAJ0AAkDJQADZQADlQACZQjwCAMkAANkAAOUAAJkAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjAD/UQMGihsA/wMRRHJpbGwgUHJvZ3Jlc3Npb24AkDlQADxQAEBQAC1QjwCAOUAAPEAAQEAALUAAkDpQAD5QAEFQAC5QjwCAOkAAPkAAQUAALkAAkDVQADlQADxQAClQjwCANUAAOUAAPEAAKUAAkDRQADhQADtQAChQjwCANEAAOEAAO0AAKEAA/y8A"}, "gospel-251-sus": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMMC+IA/wMWR29zcGVsIDItNS0xIFN1c3BlbmRlZACQOlAAPVAAQVAARFAASFAALlCPAIA6QAA9QABBQABEQABIQAAuQACQM1AAOFAAOlAAPVAAQVAAJ1CHQIAzQAA4QAA6QAA9QABBQAAnQACQM1AAN1AAOlAAPVAAQVAASFAAJ1CHQIAzQAA3QAA6QAA9QABBQABIQAAnQACQOFAAPFAAP1AAQ1AARlAALFCeAIA4QAA8QAA/QABDQABGQAAsQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxwD/UQMMC+IA/wMWR29zcGVsIDItNS0xIFN1c3BlbmRlZACQPlAAQVAARVAASFAATFAAMlCPAIA+QABBQABFQABIQABMQAAyQACQN1AAPFAAPlAAQVAARVAAK1CHQIA3QAA8QAA+QABBQABFQAArQACQN1AAO1AAPlAAQVAARVAATFAAK1CHQIA3QAA7QAA+QABBQABFQABMQAArQACQPFAAQFAAQ1AAR1AASlAAMFCeAIA8QABAQABDQABHQABKQAAwQAD/LwA="}, "gospel-shout": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxgD/UQMGol8A/wMMR29zcGVsIFNob3V0AJA1UAA5UAA8UABDUAApUIdAgDVAADlAADxAAENAAClAAJA6UAA+UABBUABIUAAuUIdAgDpAAD5AAEFAAEhAAC5AAJA1UAA5UAA8UABDUAApUIdAgDVAADlAADxAAENAAClAAJAwUAA0UAA3UAA6UAA+UAAkUIdAgDBAADRAADdAADpAAD5AACRAAJA1UAA5UAA8UABDUAApUI8AgDVAADlAADxAAENAAClAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAxgD/UQMGol8A/wMMR29zcGVsIFNob3V0AJAwUAA0UAA3UAA+UAAkUIdAgDBAADRAADdAAD5AACRAAJA1UAA5UAA8UABDUAApUIdAgDVAADlAADxAAENAAClAAJAwUAA0UAA3UAA+UAAkUIdAgDBAADRAADdAAD5AACRAAJArUAAvUAAyUAA1UAA5UAAfUIdAgCtAAC9AADJAADVAADlAAB9AAJAwUAA0UAA3UAA+UAAkUI8AgDBAADRAADdAAD5AACRAAP8vAA=="}, "gospel-walkdown": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAABYwD/UQMNdrEA/wMQR29zcGVsIFdhbGstRG93bgCQOlAAPlAAQVAARVAASFAALlCHQIA6QAA+QABBQABFQABIQAAuQACQOVAAPFAAP1AAQ1AAR1AALVCHQIA5QAA8QAA/QABDQABHQAAtQACQN1AAOlAAPlAAQVAARVAAK1CHQIA3QAA6QAA+QABBQABFQAArQACQNVAAOVAAPFAAP1AAQ1AASlAAKVCHQIA1QAA5QAA8QAA/QABDQABKQAApQACQM1AAN1AAOlAAPlAAQVAAJ1CHQIAzQAA3QAA6QAA+QABBQAAnQACQMlAANVAAOVAAPFAAQFAAJlCHQIAyQAA1QAA5QAA8QABAQAAmQACQMFAAM1AAN1AAOlAAPlAAJFCHQIAwQAAzQAA3QAA6QAA+QAAkQACQNVAAOVAAPFAAP1AAQ1AASlAAKVCHQIA1QAA5QAA8QAA/QABDQABKQAApQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAABYwD/UQMNdrEA/wMQR29zcGVsIFdhbGstRG93bgCQPFAAQFAAQ1AAR1AASlAAMFCHQIA8QABAQABDQABHQABKQAAwQACQO1AAPlAAQVAARVAASVAAL1CHQIA7QAA+QABBQABFQABJQAAvQACQOVAAPFAAQFAAQ1AAR1AALVCHQIA5QAA8QABAQABDQABHQAAtQACQN1AAO1AAPlAAQVAARVAATFAAK1CHQIA3QAA7QAA+QABBQABFQABMQAArQACQNVAAOVAAPFAAQFAAQ1AAKVCHQIA1QAA5QAA8QABAQABDQAApQACQNFAAN1AAO1AAPlAAQlAAKFCHQIA0QAA3QAA7QAA+QABCQAAoQACQMlAANVAAOVAAPFAAQFAAJlCHQIAyQAA1QAA5QAA8QABAQAAmQACQN1AAO1AAPlAAQVAARVAATFAAK1CHQIA3QAA7QAA+QABBQABFQABMQAArQAD/LwA="}, "gospel-modulation": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAyAD/UQMLcbAA/wMXSGFsZi1TdGVwLVVwIE1vZHVsYXRpb24AkDdQADtQAD5QAEJQAEVQACtQjwCAN0AAO0AAPkAAQkAARUAAK0AAkDlQADxQAEBQAENQAEdQAC1Qh0CAOUAAPEAAQEAAQ0AAR0AALUAAkDJQADZQADlQADxQAEBQAEdQACZQh0CAMkAANkAAOUAAPEAAQEAAR0AAJkAAkDhQADxQAD9QAENQAEZQACxQngCAOEAAPEAAP0AAQ0AARkAALEAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAyAD/UQMLcbAA/wMXSGFsZi1TdGVwLVVwIE1vZHVsYXRpb24AkDxQAEBQAENQAEdQAEpQADBQjwCAPEAAQEAAQ0AAR0AASkAAMEAAkD5QAEFQAEVQAEhQAExQADJQh0CAPkAAQUAARUAASEAATEAAMkAAkDdQADtQAD5QAEFQAEVQAExQACtQh0CAN0AAO0AAPkAAQUAARUAATEAAK0AAkD1QAEFQAERQAEhQAEtQADFQngCAPUAAQUAAREAASEAAS0AAMUAA/y8A"}, "disco-classic": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAABGAD/UQMHoSAA/wMNQ2xhc3NpYyBEaXNjbwCQOVAAPFAAQFAAQ1AALVCPAIA5QAA8QABAQABDQAAtQACQMlAANlAAOVAAPFAAJlCPAIAyQAA2QAA5QAA8QAAmQACQN1AAO1AAPlAAQlAAK1CPAIA3QAA7QAA+QABCQAArQACQMFAANFAAN1AAO1AAJFCPAIAwQAA0QAA3QAA7QAAkQACQNVAAOVAAPFAAKVCPAIA1QAA5QAA8QAApQACQO1AAPlAAQVAARVAAL1CHQIA7QAA+QABBQABFQAAvQACQNFAAOFAAO1AAPlAAKFCHQIA0QAA4QAA7QAA+QAAoQACQOVAAPFAAQFAALVCPAIA5QAA8QABAQAAtQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAABGAD/UQMHoSAA/wMNQ2xhc3NpYyBEaXNjbwCQOVAAPFAAQFAAQ1AALVCPAIA5QAA8QABAQABDQAAtQACQMlAANlAAOVAAPFAAJlCPAIAyQAA2QAA5QAA8QAAmQACQN1AAO1AAPlAAQlAAK1CPAIA3QAA7QAA+QABCQAArQACQMFAANFAAN1AAO1AAJFCPAIAwQAA0QAA3QAA7QAAkQACQNVAAOVAAPFAAKVCPAIA1QAA5QAA8QAApQACQO1AAPlAAQVAARVAAL1CHQIA7QAA+QABBQABFQAAvQACQNFAAOFAAO1AAPlAAKFCHQIA0QAA4QAA7QAA+QAAoQACQOVAAPFAAQFAALVCPAIA5QAA8QABAQAAtQAD/LwA="}, "disco-chic": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAATgD/UQMILKIA/wMJQ2hpYyBWYW1wAJBDUABHUABKUAAoUI8AgENAAEdAAEpAAChAAJBJUABMUABPUAAtUI8AgElAAExAAE9AAC1AAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAATgD/UQMILKIA/wMJQ2hpYyBWYW1wAJBIUABMUABPUAAtUI8AgEhAAExAAE9AAC1AAJBOUABRUABUUAAyUI8AgE5AAFFAAFRAADJAAP8vAA=="}, "disco-turnaround": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMHwjsA/wMQRGlzY28gVHVybmFyb3VuZACQMFAANFAAN1AAO1AAJFCPAIAwQAA0QAA3QAA7QAAkQACQOVAAPFAAQFAAQ1AALVCPAIA5QAA8QABAQABDQAAtQACQNVAAOVAAPFAAQFAAKVCPAIA1QAA5QAA8QABAQAApQACQN1AAO1AAPlAAQVAARVAAK1CPAIA3QAA7QAA+QABBQABFQAArQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAqQD/UQMHwjsA/wMQRGlzY28gVHVybmFyb3VuZACQMFAANFAAN1AAO1AAJFCPAIAwQAA0QAA3QAA7QAAkQACQOVAAPFAAQFAAQ1AALVCPAIA5QAA8QABAQABDQAAtQACQNVAAOVAAPFAAQFAAKVCPAIA1QAA5QAA8QABAQAApQACQN1AAO1AAPlAAQVAARVAAK1CPAIA3QAA7QAA+QABBQABFQAArQAD/LwA="}, "house-deep": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYAD/UQMHgRsA/wMPRGVlcCBIb3VzZSBWYW1wAJA4UAA/UABDUABGUAApUI8AgDhAAD9AAENAAEZAAClAAJA9UABEUABIUABLUAAuUI8AgD1AAERAAEhAAEtAAC5AAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAYAD/UQMHgRsA/wMPRGVlcCBIb3VzZSBWYW1wAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJBBUABIUABMUABPUAAyUI8AgEFAAEhAAExAAE9AADJAAP8vAA=="}, "house-soulful": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAoAD/UQMHYh8A/wMNU291bGZ1bCBIb3VzZQCQNlAAPVAAQFAAQlAAJlCPAIA2QAA9QABAQABCQAAmQACQO1AAQlAARVAAR1AAK1CPAIA7QABCQABFQABHQAArQACQPVAAQ1AAR1AATlAALVCPAIA9QABDQABHQABOQAAtQACQNlAAPVAAQFAAQlAAJlCPAIA2QAA9QABAQABCQAAmQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAoAD/UQMHYh8A/wMNU291bGZ1bCBIb3VzZQCQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQACQOVAAQFAAQ1AARVAAKVCPAIA5QABAQABDQABFQAApQACQO1AAQVAARVAATFAAK1CPAIA7QABBQABFQABMQAArQACQNFAAO1AAPlAAQFAAJFCPAIA0QAA7QAA+QABAQAAkQAD/LwA="}, "house-chicago": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAmgD/UQMHRB4A/wMTQ2hpY2FnbyBIb3VzZSBNaW5vcgCQOVAAPFAAQFAALVCPAIA5QAA8QABAQAAtQACQN1AAO1AAPlAAK1CPAIA3QAA7QAA+QAArQACQNVAAOVAAPFAAKVCPAIA1QAA5QAA8QAApQACQNFAAOFAAO1AAPlAAQVAAKFCPAIA0QAA4QAA7QAA+QABBQAAoQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAmgD/UQMHRB4A/wMTQ2hpY2FnbyBIb3VzZSBNaW5vcgCQOVAAPFAAQFAALVCPAIA5QAA8QABAQAAtQACQN1AAO1AAPlAAK1CPAIA3QAA7QAA+QAArQACQNVAAOVAAPFAAKVCPAIA1QAA5QAA8QAApQACQNFAAOFAAO1AAPlAAQVAAKFCPAIA0QAA4QAA7QAA+QABBQAAoQAD/LwA="}, "afro-fela": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAVAD/UQMIzZsA/wMPRmVsYS1TdHlsZSBWYW1wAJBEUABIUABLUAApUJ4AgERAAEhAAEtAAClAAJBKUABNUABQUAAuUJ4AgEpAAE1AAFBAAC5AAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAVAD/UQMIzZsA/wMPRmVsYS1TdHlsZSBWYW1wAJBIUABMUABPUAAtUJ4AgEhAAExAAE9AAC1AAJBOUABRUABUUAAyUJ4AgE5AAFFAAFRAADJAAP8vAA=="}, "afro-modern": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAiwD/UQMIzZsA/wMQTW9kZXJuIEFmcm9iZWF0cwCQOlAAPVAAQVAALlCPAIA6QAA9QABBQAAuQACQNlAAOlAAPVAAKlCPAIA2QAA6QAA9QAAqQACQMVAANVAAOFAAJVCPAIAxQAA1QAA4QAAlQACQOFAAPFAAP1AALFCPAIA4QAA8QAA/QAAsQAD/LwA=", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAiwD/UQMIzZsA/wMQTW9kZXJuIEFmcm9iZWF0cwCQOVAAPFAAQFAALVCPAIA5QAA8QABAQAAtQACQNVAAOVAAPFAAKVCPAIA1QAA5QAA8QAApQACQMFAANFAAN1AAJFCPAIAwQAA0QAA3QAAkQACQN1AAO1AAPlAAK1CPAIA3QAA7QAA+QAArQAD/LwA="}, "trap-weeknd": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAlQD/UQMJJ8AA/wMORGFyayBUcmFwIFNvdWwAkDFQADRQADhQACVQjwCAMUAANEAAOEAAJUAAkDtQAD9QAEJQAC9QjwCAO0AAP0AAQkAAL0AAkDlQAD1QAEBQAC1QjwCAOUAAPUAAQEAALUAAkDhQADxQAD9QAEJQAEVQACxQjwCAOEAAPEAAP0AAQkAARUAALEAA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAlQD/UQMJJ8AA/wMORGFyayBUcmFwIFNvdWwAkC1QADBQADRQACFQjwCALUAAMEAANEAAIUAAkDdQADtQAD5QACtQjwCAN0AAO0AAPkAAK0AAkDVQADlQADxQAClQjwCANUAAOUAAPEAAKUAAkDRQADhQADtQAD5QAEFQAChQjwCANEAAOEAAO0AAPkAAQUAAKEAA/y8A"}, "trap-bryson": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMKZ1oA/wMSVHJhcCBTb3VsIENpcmN1bGFyAJA3UAA6UAA+UAArUI8AgDdAADpAAD5AACtAAJAyUAA1UAA5UAAmUI8AgDJAADVAADlAACZAAJAzUAA3UAA6UAAnUI8AgDNAADdAADpAACdAAJAwUAAzUAA3UAAkUI8AgDBAADNAADdAACRAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAjQD/UQMKZ1oA/wMSVHJhcCBTb3VsIENpcmN1bGFyAJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA0UAA3UAA7UAAoUI8AgDRAADdAADtAAChAAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAJAyUAA1UAA5UAAmUI8AgDJAADVAADlAACZAAP8vAA=="}, "modal-dorian": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAXAD/UQMIUq8A/wMLRG9yaWFuIFZhbXAAkDxQAEBQAEFQAEVQACZQjwCAPEAAQEAAQUAARUAAJkAAkEFQAEVQAEdQAExQACtQjwCAQUAARUAAR0AATEAAK0AA/y8A", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAXAD/UQMIUq8A/wMLRG9yaWFuIFZhbXAAkDdQADtQADxQAEBQACFQjwCAN0AAO0AAPEAAQEAAIUAAkDxQAEBQAEJQAEdQACZQjwCAPEAAQEAAQkAAR0AAJkAA/y8A"}, "modal-phrygian": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAVwD/UQMJJ8AA/wMSUGhyeWdpYW4gRGFyayBWYW1wAJA0UAA3UAA7UAAoUI8AgDRAADdAADtAAChAAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAVwD/UQMJJ8AA/wMSUGhyeWdpYW4gRGFyayBWYW1wAJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA6UAA+UABBUAAuUI8AgDpAAD5AAEFAAC5AAP8vAA=="}, "reggae-classic": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMMC+IA/wMPUmVnZ2FlIE9uZSBEcm9wAJA5UAA9UABAUAAtUI8AgDlAAD1AAEBAAC1AAJA0UAA4UAA7UAAoUI8AgDRAADhAADtAAChAAJA2UAA5UAA9UAAqUI8AgDZAADlAAD1AACpAAJAyUAA2UAA5UAAmUI8AgDJAADZAADlAACZAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAAigD/UQMMC+IA/wMPUmVnZ2FlIE9uZSBEcm9wAJA8UABAUABDUAAwUI8AgDxAAEBAAENAADBAAJA3UAA7UAA+UAArUI8AgDdAADtAAD5AACtAAJA5UAA8UABAUAAtUI8AgDlAADxAAEBAAC1AAJA1UAA5UAA8UAApUI8AgDVAADlAADxAAClAAP8vAA=="}, "dnb-liquid": {"original": "TVRoZAAAAAYAAQABAeBNVHJrAAAApQD/UQMFQvwA/wMSTGlxdWlkIERydW0gJiBCYXNzAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJA2UAA9UABAUABCUAAmUI8AgDZAAD1AAEBAAEJAACZAAJA0UAA6UAA+UABFUAAkUI8AgDRAADpAAD5AAEVAACRAAJA5UABAUABDUABFUAApUI8AgDlAAEBAAENAAEVAAClAAP8vAA==", "c": "TVRoZAAAAAYAAQABAeBNVHJrAAAApQD/UQMFQvwA/wMSTGlxdWlkIERydW0gJiBCYXNzAJA8UABDUABHUABKUAAtUI8AgDxAAENAAEdAAEpAAC1AAJA2UAA9UABAUABCUAAmUI8AgDZAAD1AAEBAAEJAACZAAJA0UAA6UAA+UABFUAAkUI8AgDRAADpAAD5AAEVAACRAAJA5UABAUABDUABFUAApUI8AgDlAAEBAAENAAEVAAClAAP8vAA=="}};
+const GENRE_COLORS = {"Funk": "#e6a23c", "R&B": "#c084fc", "Neo-Soul": "#f472b6", "Jazz": "#60a5fa", "Hip-Hop": "#34d399", "Gospel": "#fbbf24", "Disco": "#f87171", "House": "#22d3ee", "Afrobeat": "#fb923c", "Trap Soul": "#a78bfa", "Modal": "#94a3b8", "Reggae": "#84cc16", "Electronic": "#38bdf8"};
+
+let activeGenres = new Set();
+let searchTerm = '';
+let keyFilter = '';
+let downloadMode = 'original'; // or 'c'
+
+const grid = document.getElementById('grid');
+const pillsBox = document.getElementById('genre-pills');
+const searchBox = document.getElementById('search');
+const keySelect = document.getElementById('key-filter');
+const btnOrig = document.getElementById('btn-original');
+const btnC = document.getElementById('btn-c');
+const visibleCount = document.getElementById('visible-count');
+
+// Build genre pills
+const allGenres = [...new Set(CATALOG.map(x => x.genre))].sort();
+allGenres.forEach(g => {
+  const pill = document.createElement('div');
+  pill.className = 'pill';
+  pill.textContent = g;
+  pill.style.borderColor = GENRE_COLORS[g] || '#888';
+  pill.dataset.genre = g;
+  pill.addEventListener('click', () => {
+    if (activeGenres.has(g)) {
+      activeGenres.delete(g);
+      pill.classList.remove('active');
+      pill.style.background = '';
+      pill.style.color = '';
+    } else {
+      activeGenres.add(g);
+      pill.classList.add('active');
+      pill.style.background = GENRE_COLORS[g] || '#888';
+    }
+    render();
+  });
+  pillsBox.appendChild(pill);
+});
+
+// Slugify for filename
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+// Base64 → Blob download
+function downloadMidi(id, mode) {
+  const b64 = MIDI_BLOBS[id][mode];
+  const bytes = atob(b64);
+  const arr = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+  const blob = new Blob([arr], {type: 'audio/midi'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${id}${mode === 'c' ? '-in-C' : ''}.mid`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+}
+
+function isMinorKey(k) { return /minor|dorian|phrygian|m$/i.test(k) || /m/.test(k) || (k.length > 1 && k.endsWith('m')); }
+
+function matches(p) {
+  if (activeGenres.size > 0 && !activeGenres.has(p.genre)) return false;
+  if (keyFilter === 'major' && isMinorKey(p.key)) return false;
+  if (keyFilter === 'minor' && !isMinorKey(p.key)) return false;
+  if (searchTerm) {
+    const hay = (p.name + ' ' + p.reference + ' ' + p.mood.join(' ') + ' ' +
+                 p.chords_display + ' ' + p.roman + ' ' + p.subgenre + ' ' + p.key).toLowerCase();
+    if (!hay.includes(searchTerm)) return false;
+  }
+  return true;
+}
+
+function card(p) {
+  const color = GENRE_COLORS[p.genre] || '#888';
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="card-head">
+      <div>
+        <h3 class="card-title">${p.name}</h3>
+        <p class="card-ref">${p.reference}</p>
+      </div>
+      <span class="genre-tag" style="background:${color}">${p.genre}</span>
+    </div>
+    <div class="meta">
+      <span><b>Key:</b> ${p.key}</span>
+      <span><b>BPM:</b> ${p.bpm}</span>
+      <span><b>${p.subgenre}</b></span>
+    </div>
+    <div class="roman">${p.roman}</div>
+    <div class="chords">${p.chords_display}</div>
+    <div class="mood-tags">${p.mood.map(m => `<span class="mood-tag">${m}</span>`).join('')}</div>
+    <div class="dl-row">
+      <a class="dl-btn ${downloadMode==='original'?'primary':''}" data-mode="original">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v14m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+        Original (${p.key})
+      </a>
+      <a class="dl-btn ${downloadMode==='c'?'primary':''}" data-mode="c">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v14m0 0l-5-5m5 5l5-5M5 21h14"/></svg>
+        In C
+      </a>
+    </div>
+  `;
+  div.querySelectorAll('.dl-btn').forEach(btn => {
+    btn.addEventListener('click', () => downloadMidi(p.id, btn.dataset.mode));
+  });
+  return div;
+}
+
+function render() {
+  grid.innerHTML = '';
+  const visible = CATALOG.filter(matches);
+  if (visible.length === 0) {
+    grid.innerHTML = '<div class="empty">No progressions match those filters. Try clearing some.</div>';
+  } else {
+    visible.forEach(p => grid.appendChild(card(p)));
+  }
+  visibleCount.textContent = visible.length;
+}
+
+searchBox.addEventListener('input', e => { searchTerm = e.target.value.toLowerCase(); render(); });
+keySelect.addEventListener('change', e => { keyFilter = e.target.value; render(); });
+btnOrig.addEventListener('click', () => { downloadMode='original'; btnOrig.classList.add('active'); btnC.classList.remove('active'); render(); });
+btnC.addEventListener('click', () => { downloadMode='c'; btnC.classList.add('active'); btnOrig.classList.remove('active'); render(); });
+
+render();
+</script>
+</body>
+</html>

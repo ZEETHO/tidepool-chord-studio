@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/nocturne-f6a34795-3da1-4a24-9ce8-6a1ab5c1e548/styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<style>
+html,body{margin:0;padding:0;background:#0a1836;color:#eef4fb;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+a{color:#bcd6f5;text-decoration:none}a:hover{color:#e7f1fb}
+::selection{background:rgba(185,189,240,.4)}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid #a8e0e6;outline-offset:2px}
+input[type=range]{accent-color:#a8e0e6}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:rgba(238,244,251,.22);border-radius:8px}
+@keyframes tp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</helmet>
+<div style="position:relative;width:100vw;height:100vh;overflow:hidden;background:linear-gradient(180deg,#cfe6f4 0%,#8fb6dd 9%,#3f6ba4 26%,#1d3c72 52%,#101f47 76%,#080f2b 100%)">
+
+  <div ref="{{ mountRef }}" style="position:absolute;inset:0"></div>
+  <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%, rgba(207,230,244,.34), transparent 46%), radial-gradient(90% 60% at 50% 108%, rgba(8,15,43,.7), transparent)"></div>
+
+  <div style="position:relative;width:100%;height:100%">
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;width:100%;height:100%">
+
+    <header style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 12px 0;padding:8px 12px;background:rgba(11,25,54,.72);border:1px solid rgba(238,244,251,.24);border-radius:16px;box-shadow:0 10px 30px rgba(6,14,38,.34), inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(18px) saturate(1.2)">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;font:400 16px/1 Georgia,serif;color:#0d2140;background:linear-gradient(160deg,#bff0f2,#b9bdf0);border-radius:11px;box-shadow:0 4px 12px rgba(168,224,230,.4)">♪</span>
+        <span style="font:700 15px/1 Nunito,system-ui,sans-serif;letter-spacing:-.01em;color:#f4f9ff">Tidepool</span>
+      </div>
+      <div style="width:1px;height:22px;background:rgba(238,244,251,.2)"></div>
+      <input value="{{ projectName }}" onChange="{{ onProjectName }}" aria-label="Project name" style="flex:1 1 140px;min-width:96px;max-width:230px;height:30px;padding:0 10px;font:600 12.5px/1 Nunito,system-ui,sans-serif;color:#f7fbff;background:rgba(255,255,255,.16);border:1px solid rgba(238,244,251,.18);border-radius:9px;outline:none">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-left:auto">
+        <span style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,246,252,.9)">Key</span>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:rgba(255,255,255,.09);border:1px solid rgba(238,244,251,.16);border-radius:10px">
+          <sc-for list="{{ keyPicker }}" as="k" hint-placeholder-count="12">
+            <button onClick="{{ k.select }}" title="{{ k.title }}" style="width:26px;height:24px;font:500 10.5px/1 JetBrains Mono,monospace;color:{{ k.fg }};background:{{ k.bg }};border:none;border-radius:7px;cursor:pointer">{{ k.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:3px;padding:3px;background:rgba(255,255,255,.09);border:1px solid rgba(238,244,251,.16);border-radius:10px">
+          <sc-for list="{{ scalePicker }}" as="s" hint-placeholder-count="2">
+            <button onClick="{{ s.select }}" style="padding:0 9px;height:24px;font:600 10.5px/1 Nunito,system-ui,sans-serif;color:{{ s.fg }};background:{{ s.bg }};border:none;border-radius:7px;cursor:pointer">{{ s.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-left:auto">
+        <a href="{{ midiUrl }}" download="{{ midiFile }}" title="Download this progression as MIDI" style="display:flex;align-items:center;height:30px;padding:0 12px;font:600 11.5px/1 Nunito,system-ui,sans-serif;color:#0d2140;background:linear-gradient(160deg,#c6f2f1,#b9c8f2);border-radius:10px;box-shadow:0 6px 16px rgba(168,224,230,.28)">Export .mid</a>
+        <div draggable="true" onDragStart="{{ onDragProg }}" title="Drag the whole progression into your DAW" style="display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;background:rgba(255,255,255,.09);border:1px dashed rgba(168,224,230,.7);border-radius:10px;cursor:grab">
+          <span style="font:400 12px/1 Georgia,serif;color:#bff0f2">♪</span>
+          <span style="font:600 11px/1 Nunito,system-ui,sans-serif;color:rgba(244,249,255,.9)">Drag to DAW</span>
+        </div>
+      </div>
+    </header>
+
+    <div style="flex:1;min-height:0;display:flex;gap:10px;padding:10px 12px">
+
+      <aside style="flex:none;width:{{ leftW }};display:flex;flex-direction:column;gap:9px;padding:11px;box-sizing:border-box;background:linear-gradient(205deg,rgba(198,201,244,.17),rgba(24,48,88,.16) 44%),rgba(24,48,88,.3);border:1px solid rgba(238,244,251,.2);border-radius:18px;box-shadow:0 14px 40px rgba(6,14,38,.32), inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(18px) saturate(1.15);overflow:hidden">
+        <div style="display:flex;gap:5px;padding:3px;background:rgba(255,255,255,.08);border-radius:11px">
+          <sc-for list="{{ libTabs }}" as="t" hint-placeholder-count="2">
+            <button onClick="{{ t.select }}" style="flex:1;height:27px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ t.fg }};background:{{ t.bg }};border:none;border-radius:8px;cursor:pointer">{{ t.label }}</button>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ showLibrary }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:9px;min-height:0;flex:1">
+            <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="Search 117 progressions" aria-label="Search progressions" style="height:32px;padding:0 11px;font:400 12px/1 Inter,system-ui,sans-serif;color:#f4f9ff;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-radius:10px;outline:none">
+            <div style="display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;padding-bottom:3px">
+              <sc-for list="{{ genres }}" as="g" hint-placeholder-count="24">
+                <button onClick="{{ g.select }}" style="flex:none;display:flex;align-items:center;gap:5px;height:24px;padding:0 9px;font:600 10.5px/1 Nunito,system-ui,sans-serif;color:{{ g.fg }};background:{{ g.bg }};border:1px solid {{ g.bd }};border-radius:8px;cursor:pointer">
+                  <span style="width:6px;height:6px;border-radius:3px;background:{{ g.dot }}"></span>{{ g.label }}
+                </button>
+              </sc-for>
+            </div>
+            <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:2px">
+              <sc-for list="{{ library }}" as="p" hint-placeholder-count="14">
+                <button onClick="{{ p.select }}" style="display:flex;flex-direction:column;gap:3px;padding:9px 10px;text-align:left;background:{{ p.bg }};border:1px solid {{ p.bd }};border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.16)">
+                  <span style="display:flex;align-items:baseline;gap:6px">
+                    <span style="width:6px;height:6px;border-radius:3px;background:{{ p.dot }}"></span>
+                    <span style="font:600 12px/1.25 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ p.name }}</span>
+                  </span>
+                  <span style="font:400 10px/1.3 JetBrains Mono,monospace;color:rgba(238,244,251,.62)">{{ p.meta }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showSounds }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:8px;min-height:0;flex:1">
+            <input value="{{ sndQuery }}" onChange="{{ onSndQuery }}" placeholder="Search sounds" aria-label="Search sounds" style="height:30px;padding:0 10px;font:400 11.5px/1 Inter,system-ui,sans-serif;color:#f4f9ff;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-radius:9px;outline:none">
+            <div style="display:flex;flex-wrap:wrap;gap:4px">
+              <sc-for list="{{ sndCats }}" as="c" hint-placeholder-count="7">
+                <button onClick="{{ c.select }}" style="display:flex;align-items:center;gap:4px;height:23px;padding:0 8px;font:600 10px/1 Nunito,system-ui,sans-serif;color:{{ c.fg }};background:{{ c.bg }};border:1px solid {{ c.bd }};border-radius:7px;cursor:pointer">
+                  <span style="width:5px;height:5px;border-radius:3px;background:{{ c.dot }}"></span>{{ c.label }}
+                </button>
+              </sc-for>
+            </div>
+            <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px">
+              <sc-for list="{{ sounds }}" as="s" hint-placeholder-count="12">
+                <div draggable="true" onDragStart="{{ s.drag }}" title="{{ s.desc }}" style="display:flex;align-items:center;gap:8px;padding:7px 8px;background:{{ s.bg }};border:1px solid {{ s.bd }};border-left:3px solid {{ s.hue }};border-radius:9px;cursor:grab">
+                  <button onClick="{{ s.play }}" aria-label="Audition {{ s.name }}" style="flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;font:400 9px/1 Inter,system-ui,sans-serif;color:#0d2140;background:{{ s.hue }};border:none;border-radius:50%;cursor:pointer">{{ s.icon }}</button>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.2 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ s.name }}</span>
+                    <sc-if value="{{ s.canInst }}" hint-placeholder-val="{{ true }}">
+                      <button onClick="{{ s.useInst }}" title="Play the progression with this sound" style="align-self:flex-start;height:17px;padding:0 6px;font:600 8.5px/1 Nunito,system-ui,sans-serif;color:{{ s.instFg }};background:{{ s.instBg }};border:none;border-radius:5px;cursor:pointer">{{ s.instLabel }}</button>
+                    </sc-if>
+                  </span>
+                  <a href="{{ s.file }}" download="{{ s.dl }}" title="Download WAV" style="flex:none;font:400 11px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.6);text-decoration:none">↓</a>
+                </div>
+              </sc-for>
+            </div>
+            <div style="font:400 9px/1.4 JetBrains Mono,monospace;color:rgba(238,244,251,.45)">{{ soundCount }} · drag to your DAW</div>
+            <button onClick="{{ clearInst }}" title="Switch back to the synth voice" style="display:flex;align-items:center;justify-content:space-between;gap:6px;height:26px;padding:0 9px;font:600 9.5px/1 Nunito,system-ui,sans-serif;color:{{ instFg }};background:{{ instBg }};border:1px solid rgba(238,244,251,.16);border-radius:8px;cursor:pointer">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ instName }}</span>
+              <sc-if value="{{ instActive }}" hint-placeholder-val="{{ false }}"><span style="flex:none;opacity:.7">✕</span></sc-if>
+            </button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showDegrees }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:9px;min-height:0;flex:1">
+            <div style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,244,251,.55)">{{ scaleName }} · tap to add</div>
+            <div style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1;min-height:0">
+              <sc-for list="{{ degreePads }}" as="d" hint-placeholder-count="9">
+                <button onClick="{{ d.add }}" title="Add {{ d.chord }} to the progression" style="display:flex;align-items:center;gap:10px;padding:10px 11px;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-left:3px solid {{ d.hue }};border-radius:11px;cursor:pointer" style-hover="background:rgba(255,255,255,.19);transform:translateX(2px)">
+                  <span style="width:34px;font:500 10.5px/1 JetBrains Mono,monospace;color:{{ d.hue }}">{{ d.roman }}</span>
+                  <span style="flex:1;text-align:left;font:600 14px/1 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ d.chord }}</span>
+                  <span style="font:400 9.5px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.5)">{{ d.notes }}</span>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:5px">
+              <sc-for list="{{ voicingPicker }}" as="v" hint-placeholder-count="3">
+                <button onClick="{{ v.select }}" style="flex:1;height:28px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ v.fg }};background:{{ v.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ v.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </aside>
+
+      <main style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div style="flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:13px 15px;box-sizing:border-box;background:linear-gradient(180deg,rgba(198,201,244,.1),rgba(22,46,86,.16)),rgba(22,46,86,.18);border:1px solid rgba(238,244,251,.16);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(6px);overflow-x:hidden;overflow-y:auto">
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <span style="font:700 17px/1.2 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ progName }}</span>
+            <span style="font:400 11px/1.4 Inter,system-ui,sans-serif;color:rgba(238,244,251,.62)">{{ progMeta }}</span>
+            <div style="flex:1"></div>
+            <span style="font:400 10.5px/1.4 JetBrains Mono,monospace;color:rgba(168,224,230,.9)">{{ progRoman }}</span>
+          </div>
+
+          <div style="position:relative;height:5px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:{{ playPct }};background:linear-gradient(90deg,#a8e0e6,#b9bdf0);box-shadow:0 0 14px rgba(168,224,230,.8);transition:width .12s linear"></div>
+          </div>
+
+          <div onDragOver="{{ onTileDragOver }}" style="flex:none;display:flex;gap:10px;align-items:flex-start;overflow-x:auto;overflow-y:visible;padding:18px 4px 22px;perspective:1400px">
+            <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+              <div draggable="true" onDragStart="{{ t.dragStart }}" onDragOver="{{ t.dragOver }}" onDrop="{{ t.drop }}" onClick="{{ t.select }}" tabIndex="0" onKeyDown="{{ t.keyDown }}" title="{{ t.title }}" style="flex:none;position:relative;width:128px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:11px 12px;box-sizing:border-box;background:{{ t.bg }};border:1px solid {{ t.bd }};border-radius:18px;box-shadow:{{ t.shadow }};backdrop-filter:blur(16px) saturate(1.2);transform:{{ t.transform }};transition:transform .32s cubic-bezier(.34,1.4,.5,1), box-shadow .32s ease, background .3s ease;cursor:grab" style-hover="transform:translateY(-10px) rotateY(-7deg) rotateX(4deg) scale(1.03)">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px">
+                  <span style="font:500 10px/1 JetBrains Mono,monospace;color:{{ t.hue }}">{{ t.degree }}</span>
+                  <span style="font:400 9.5px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.45)">{{ t.bar }}</span>
+                </div>
+                <div style="font:700 22px/1 Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#f8fbff;text-shadow:0 2px 10px rgba(10,24,54,.4)">{{ t.chord }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">
+                  <sc-for list="{{ t.notes }}" as="n" hint-placeholder-count="4">
+                    <span style="padding:3px 6px;font:500 10px/1 JetBrains Mono,monospace;color:rgba(244,249,255,.9);background:rgba(255,255,255,.14);border-radius:6px">{{ n }}</span>
+                  </sc-for>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+                  <span style="font:400 9.5px/1.3 Inter,system-ui,sans-serif;color:rgba(238,244,251,.5)">{{ t.voicing }}</span>
+                  <span draggable="true" onDragStart="{{ t.dragMidi }}" title="Drag this chord into your DAW" style="padding:3px 7px;font:500 9.5px/1 JetBrains Mono,monospace;color:#0d2140;background:rgba(191,240,242,.85);border-radius:6px;cursor:grab">.mid ⇢</span>
+                </div>
+                <div style="position:absolute;inset:0;border-radius:18px;pointer-events:none;background:{{ t.sheen }}"></div>
+              </div>
+            </sc-for>
+            <button onClick="{{ onAddDefault }}" title="Add a chord from the scale" style="flex:none;align-self:stretch;width:52px;min-height:112px;display:flex;align-items:center;justify-content:center;font:400 22px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.6);background:rgba(255,255,255,.07);border:1px dashed rgba(238,244,251,.3);border-radius:18px;cursor:pointer" style-hover="background:rgba(255,255,255,.14);color:#f4f9ff">+</button>
+          </div>
+
+          <div style="font:400 10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(238,244,251,.45)">Drag tiles to reorder · drag off-window to drop MIDI in your DAW · click a floating chord in the water to add it</div>
+        </div>
+      </main>
+
+      <aside style="flex:none;width:{{ rightW }};display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box;background:linear-gradient(155deg,rgba(246,207,221,.15),rgba(24,48,88,.16) 46%),rgba(24,48,88,.3);border:1px solid rgba(238,244,251,.2);border-radius:18px;box-shadow:0 14px 40px rgba(6,14,38,.32), inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(18px) saturate(1.15);overflow-y:auto">
+        <div>
+          <div style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,244,251,.55)">Selected chord</div>
+          <div style="display:flex;align-items:flex-end;gap:9px;margin-top:8px">
+            <span style="font:700 30px/1 Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#f8fbff">{{ selChord }}</span>
+            <span style="font:400 11px/1.5 Inter,system-ui,sans-serif;color:rgba(238,244,251,.6)">{{ selDegree }}</span>
+          </div>
+        </div>
+
+        <div style="position:relative;flex:none;height:52px;min-height:52px">
+          <sc-for list="{{ keyboard }}" as="k" hint-placeholder-count="24">
+            <div style="position:absolute;top:0;left:{{ k.left }};width:{{ k.w }};height:{{ k.h }};background:{{ k.bg }};border:1px solid rgba(10,24,54,.5);border-radius:0 0 4px 4px;z-index:{{ k.z }};box-shadow:{{ k.glow }}"></div>
+          </sc-for>
+        </div>
+
+        <div>
+          <div style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,244,251,.55);margin-bottom:7px">Voicing</div>
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ selVoicings }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.select }}" style="flex:1;height:29px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ v.fg }};background:{{ v.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ v.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <div style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,244,251,.55);margin-bottom:7px">Inversion</div>
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ inversions }}" as="i" hint-placeholder-count="3">
+              <button onClick="{{ i.select }}" title="{{ i.title }}" style="flex:1;height:29px;font:500 10.5px/1 JetBrains Mono,monospace;color:{{ i.fg }};background:{{ i.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ i.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div>
+          <div style="font:500 9.5px/1 Inter,system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:rgba(238,244,251,.55);margin-bottom:7px">Substitutions</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ subs }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.select }}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.16);border-radius:10px;cursor:pointer" style-hover="background:rgba(255,255,255,.19)">
+                <span style="font:600 12.5px/1 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ s.chord }}</span>
+                <span style="font:400 10px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.55)">{{ s.why }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px">
+          <button onClick="{{ onPlaySel }}" style="flex:1;height:32px;font:600 11.5px/1 Nunito,system-ui,sans-serif;color:#0d2140;background:linear-gradient(160deg,#c6f2f1,#b9c8f2);border:none;border-radius:10px;cursor:pointer">Hear chord</button>
+          <button onClick="{{ onRemoveSel }}" title="Remove this chord" style="width:44px;height:32px;font:500 12px/1 Inter,system-ui,sans-serif;color:rgba(246,185,168,.95);background:rgba(246,185,168,.14);border:1px solid rgba(246,185,168,.4);border-radius:10px;cursor:pointer">✕</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer style="flex:none;display:flex;align-items:center;gap:11px;margin:0 12px 10px;padding:8px 13px;background:linear-gradient(120deg,rgba(198,201,244,.14),rgba(246,207,221,.1) 60%,rgba(20,42,80,.1)),rgba(20,42,80,.34);border:1px solid rgba(238,244,251,.22);border-radius:16px;box-shadow:0 -6px 26px rgba(6,14,38,.3), inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(18px) saturate(1.2)">
+      <button onClick="{{ onPlay }}" aria-label="Play or pause" title="Play / pause" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;font:400 15px/1 Inter,system-ui,sans-serif;color:#0d2140;background:linear-gradient(160deg,#c9f4f2,#b6c4f4);border:none;border-radius:50%;box-shadow:0 0 0 6px rgba(168,224,230,.14), 0 10px 24px rgba(168,224,230,.35);cursor:pointer" style-hover="filter:brightness(1.06)">{{ playIcon }}</button>
+      <button onClick="{{ onStop }}" title="Stop" style="width:34px;height:34px;font:400 11px/1 Inter,system-ui,sans-serif;color:rgba(244,249,255,.85);background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.2);border-radius:11px;cursor:pointer">■</button>
+      <button onClick="{{ onLoop }}" title="Loop the progression" style="height:34px;padding:0 12px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ loopFg }};background:{{ loopBg }};border:1px solid rgba(238,244,251,.2);border-radius:11px;cursor:pointer">Loop</button>
+      <button onClick="{{ onMetro }}" title="Metronome" style="height:34px;padding:0 12px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ metroFg }};background:{{ metroBg }};border:1px solid rgba(238,244,251,.2);border-radius:11px;cursor:pointer">Click</button>
+      <div style="display:flex;align-items:center;gap:9px;min-width:190px">
+        <span style="font:500 11px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.8)">{{ tempo }} BPM</span>
+        <input type="range" min="50" max="180" step="1" value="{{ tempo }}" onChange="{{ onTempo }}" aria-label="Tempo" style="flex:1">
+      </div>
+      <div style="flex:1;display:flex;align-items:center;gap:6px">
+        <sc-for list="{{ timeline }}" as="c" hint-placeholder-count="4">
+          <div title="{{ c.title }}" style="flex:1;height:8px;border-radius:5px;background:{{ c.bg }};box-shadow:{{ c.glow }};transition:background .18s ease, box-shadow .18s ease"></div>
+        </sc-for>
+      </div>
+      <span style="font:400 10.5px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.6)">{{ barCount }}</span>
+      <button onClick="{{ clearInst }}" title="Chord voice — click to return to the synth" style="flex:none;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;font:600 9.5px/1 Nunito,system-ui,sans-serif;color:{{ instFg }};background:{{ instBg }};border:1px solid rgba(238,244,251,.16);border-radius:8px;cursor:pointer">
+        <span style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ instName }}</span>
+        <sc-if value="{{ instActive }}" hint-placeholder-val="{{ false }}"><span style="flex:none;opacity:.7">✕</span></sc-if>
+      </button>
+    </footer>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+  <div data-ui="1" style="display:flex;flex-direction:column;width:100%;height:100%;gap:8px;padding:8px 9px;box-sizing:border-box">
+
+    <header style="flex:none;display:flex;align-items:center;gap:8px;padding:7px 9px;background:linear-gradient(120deg,rgba(198,201,244,.16),rgba(11,25,54,.6)),rgba(11,25,54,.6);border:1px solid rgba(238,244,251,.22);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(16px) saturate(1.2)">
+      <span style="flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;font:400 14px/1 Georgia,serif;color:#0d2140;background:linear-gradient(150deg,#c9f2ef,#c6c9f4 55%,#f6cfdd);border-radius:9px">♪</span>
+      <input value="{{ projectName }}" onChange="{{ onProjectName }}" aria-label="Project name" style="flex:1;min-width:0;height:28px;padding:0 9px;font:600 12px/1 Nunito,system-ui,sans-serif;color:#f7fbff;background:rgba(255,255,255,.14);border:1px solid rgba(238,244,251,.18);border-radius:9px;outline:none">
+      <a href="{{ midiUrl }}" download="{{ midiFile }}" title="Download MIDI" style="flex:none;display:flex;align-items:center;height:28px;padding:0 10px;font:600 11px/1 Nunito,system-ui,sans-serif;color:#0d2140;background:linear-gradient(150deg,#c9f2ef,#c8c6f3 52%,#f6cfdd);border-radius:9px">.mid</a>
+    </header>
+
+    <div style="flex:none;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;gap:4px;overflow-x:auto;padding:3px;background:rgba(255,255,255,.08);border:1px solid rgba(238,244,251,.14);border-radius:11px">
+        <sc-for list="{{ keyPicker }}" as="k" hint-placeholder-count="12">
+          <button onClick="{{ k.select }}" title="{{ k.title }}" style="flex:none;width:30px;height:28px;font:500 11px/1 JetBrains Mono,monospace;color:{{ k.fg }};background:{{ k.bg }};border:none;border-radius:8px;cursor:pointer">{{ k.label }}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:5px">
+        <sc-for list="{{ scalePicker }}" as="s" hint-placeholder-count="2">
+          <button onClick="{{ s.select }}" style="flex:1;height:28px;font:600 11.5px/1 Nunito,system-ui,sans-serif;color:{{ s.fg }};background:{{ s.bg }};border:1px solid rgba(238,244,251,.14);border-radius:9px;cursor:pointer">{{ s.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="flex:none;display:flex;flex-direction:column;gap:7px;padding:10px 11px;background:linear-gradient(180deg,rgba(198,201,244,.12),rgba(22,46,86,.14)),rgba(22,46,86,.24);border:1px solid rgba(238,244,251,.16);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(8px)">
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.2 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ progName }}</span>
+        <span style="flex:none;font:400 10px/1.3 JetBrains Mono,monospace;color:rgba(200,201,244,.95)">{{ barCount }}</span>
+      </div>
+      <div style="position:relative;height:4px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:{{ playPct }};background:linear-gradient(90deg,#c9f2ef,#c6c9f4 60%,#f6cfdd);transition:width .12s linear"></div>
+      </div>
+      <div onDragOver="{{ onTileDragOver }}" style="display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding:2px 2px 6px">
+        <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+          <div draggable="true" onDragStart="{{ t.dragStart }}" onDragOver="{{ t.dragOver }}" onDrop="{{ t.drop }}" onClick="{{ t.select }}" tabIndex="0" onKeyDown="{{ t.keyDown }}" title="{{ t.title }}" style="flex:none;position:relative;width:96px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:9px 10px;box-sizing:border-box;background:{{ t.bg }};border:1px solid {{ t.bd }};border-radius:14px;box-shadow:{{ t.shadow }};cursor:pointer">
+            <span style="font:500 9.5px/1 JetBrains Mono,monospace;color:{{ t.hue }}">{{ t.degree }}</span>
+            <span style="font:700 19px/1 Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#f8fbff">{{ t.chord }}</span>
+            <span style="font:400 9px/1.3 JetBrains Mono,monospace;color:rgba(238,244,251,.6)">{{ t.bar }}</span>
+          </div>
+        </sc-for>
+        <button onClick="{{ onAddDefault }}" title="Add a chord" style="flex:none;width:44px;min-height:74px;font:400 20px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.65);background:rgba(255,255,255,.07);border:1px dashed rgba(238,244,251,.3);border-radius:14px;cursor:pointer">+</button>
+      </div>
+    </div>
+
+    <div style="flex:none;display:flex;gap:5px;padding:3px;background:rgba(255,255,255,.08);border-radius:11px">
+      <sc-for list="{{ mTabs }}" as="m" hint-placeholder-count="3">
+        <button onClick="{{ m.select }}" style="flex:1;height:30px;font:600 10.5px/1 Nunito,system-ui,sans-serif;color:{{ m.fg }};background:{{ m.bg }};border:none;border-radius:8px;cursor:pointer">{{ m.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:11px;box-sizing:border-box;background:linear-gradient(205deg,rgba(198,201,244,.16),rgba(24,48,88,.14) 46%),rgba(24,48,88,.3);border:1px solid rgba(238,244,251,.2);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(16px) saturate(1.15);overflow:hidden">
+
+      <sc-if value="{{ showMLibrary }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+          <input value="{{ query }}" onChange="{{ onQuery }}" placeholder="Search 117 progressions" aria-label="Search progressions" style="height:32px;padding:0 11px;font:400 12px/1 Inter,system-ui,sans-serif;color:#f4f9ff;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-radius:10px;outline:none">
+          <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px">
+            <sc-for list="{{ genres }}" as="g" hint-placeholder-count="24">
+              <button onClick="{{ g.select }}" style="flex:none;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;font:600 10.5px/1 Nunito,system-ui,sans-serif;color:{{ g.fg }};background:{{ g.bg }};border:1px solid {{ g.bd }};border-radius:8px;cursor:pointer">
+                <span style="width:6px;height:6px;border-radius:3px;background:{{ g.dot }}"></span>{{ g.label }}
+              </button>
+            </sc-for>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ library }}" as="p" hint-placeholder-count="10">
+              <button onClick="{{ p.select }}" style="display:flex;flex-direction:column;gap:3px;padding:9px 10px;text-align:left;background:{{ p.bg }};border:1px solid {{ p.bd }};border-radius:11px;cursor:pointer">
+                <span style="display:flex;align-items:baseline;gap:6px">
+                  <span style="width:6px;height:6px;border-radius:3px;background:{{ p.dot }}"></span>
+                  <span style="font:600 12.5px/1.25 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ p.name }}</span>
+                </span>
+                <span style="font:400 10px/1.3 JetBrains Mono,monospace;color:rgba(238,244,251,.62)">{{ p.meta }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showMScale }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ voicingPicker }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.select }}" style="flex:1;height:29px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ v.fg }};background:{{ v.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ v.label }}</button>
+            </sc-for>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <sc-for list="{{ degreePads }}" as="d" hint-placeholder-count="9">
+              <button onClick="{{ d.add }}" title="Add {{ d.chord }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-left:3px solid {{ d.hue }};border-radius:11px;cursor:pointer">
+                <span style="font:500 10px/1 JetBrains Mono,monospace;color:{{ d.hue }}">{{ d.roman }}</span>
+                <span style="font:600 15px/1 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ d.chord }}</span>
+                <span style="font:400 9.5px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.5)">{{ d.notes }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showMSounds }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0">
+          <input value="{{ sndQuery }}" onChange="{{ onSndQuery }}" placeholder="Search sounds" aria-label="Search sounds" style="height:32px;padding:0 11px;font:400 12px/1 Inter,system-ui,sans-serif;color:#f4f9ff;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.18);border-radius:10px;outline:none">
+          <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px">
+            <sc-for list="{{ sndCats }}" as="c" hint-placeholder-count="7">
+              <button onClick="{{ c.select }}" style="flex:none;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;font:600 10.5px/1 Nunito,system-ui,sans-serif;color:{{ c.fg }};background:{{ c.bg }};border:1px solid {{ c.bd }};border-radius:8px;cursor:pointer">
+                <span style="width:6px;height:6px;border-radius:3px;background:{{ c.dot }}"></span>{{ c.label }}
+              </button>
+            </sc-for>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ sounds }}" as="s" hint-placeholder-count="12">
+              <div style="display:flex;align-items:center;gap:9px;padding:8px 9px;background:{{ s.bg }};border:1px solid {{ s.bd }};border-left:3px solid {{ s.hue }};border-radius:11px">
+                <button onClick="{{ s.play }}" aria-label="Audition {{ s.name }}" style="flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;font:400 12px/1 Inter,system-ui,sans-serif;color:#0d2140;background:{{ s.hue }};border:none;border-radius:50%;cursor:pointer">{{ s.icon }}</button>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12.5px/1.2 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ s.name }}</span>
+                  <sc-if value="{{ s.canInst }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ s.useInst }}" title="Play the progression with this sound" style="align-self:flex-start;height:22px;padding:0 8px;font:600 9.5px/1 Nunito,system-ui,sans-serif;color:{{ s.instFg }};background:{{ s.instBg }};border:none;border-radius:6px;cursor:pointer">{{ s.instLabel }}</button>
+                  </sc-if>
+                </span>
+                <a href="{{ s.file }}" download="{{ s.dl }}" title="Download WAV" style="flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;font:400 13px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.7);background:rgba(255,255,255,.08);border-radius:11px;text-decoration:none">↓</a>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showMChord }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow-y:auto">
+          <div style="display:flex;align-items:flex-end;gap:9px">
+            <span style="font:700 26px/1 Nunito,system-ui,sans-serif;letter-spacing:-.02em;color:#f8fbff">{{ selChord }}</span>
+            <span style="font:400 10.5px/1.5 Inter,system-ui,sans-serif;color:rgba(238,244,251,.6)">{{ selDegree }}</span>
+          </div>
+          <div style="position:relative;flex:none;height:52px;min-height:52px">
+            <sc-for list="{{ keyboard }}" as="k" hint-placeholder-count="24">
+              <div style="position:absolute;top:0;left:{{ k.left }};width:{{ k.w }};height:{{ k.h }};background:{{ k.bg }};border:1px solid rgba(10,24,54,.5);border-radius:0 0 4px 4px;z-index:{{ k.z }};box-shadow:{{ k.glow }}"></div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ selVoicings }}" as="v" hint-placeholder-count="3">
+              <button onClick="{{ v.select }}" style="flex:1;height:30px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ v.fg }};background:{{ v.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ v.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:5px">
+            <sc-for list="{{ inversions }}" as="i" hint-placeholder-count="3">
+              <button onClick="{{ i.select }}" title="{{ i.title }}" style="flex:1;height:30px;font:500 10.5px/1 JetBrains Mono,monospace;color:{{ i.fg }};background:{{ i.bg }};border:1px solid rgba(238,244,251,.16);border-radius:9px;cursor:pointer">{{ i.label }}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ subs }}" as="s" hint-placeholder-count="4">
+              <button onClick="{{ s.select }}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.16);border-radius:10px;cursor:pointer">
+                <span style="font:600 12.5px/1 Nunito,system-ui,sans-serif;color:#f4f9ff">{{ s.chord }}</span>
+                <span style="font:400 10px/1 Inter,system-ui,sans-serif;color:rgba(238,244,251,.55)">{{ s.why }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button onClick="{{ onPlaySel }}" style="flex:1;height:34px;font:600 11.5px/1 Nunito,system-ui,sans-serif;color:#0d2140;background:linear-gradient(150deg,#c9f2ef,#c8c6f3 52%,#f6cfdd);border:none;border-radius:10px;cursor:pointer">Hear chord</button>
+            <button onClick="{{ onRemoveSel }}" title="Remove this chord" style="width:46px;height:34px;font:500 12px/1 Inter,system-ui,sans-serif;color:rgba(246,201,216,.95);background:rgba(246,201,216,.14);border:1px solid rgba(246,201,216,.4);border-radius:10px;cursor:pointer">✕</button>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <footer style="flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px;background:linear-gradient(120deg,rgba(198,201,244,.16),rgba(246,207,221,.1) 60%,rgba(20,42,80,.1)),rgba(20,42,80,.4);border:1px solid rgba(238,244,251,.22);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(16px) saturate(1.2)">
+      <button onClick="{{ onPlay }}" aria-label="Play or pause" style="flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;font:400 15px/1 Inter,system-ui,sans-serif;color:#0d2140;background:linear-gradient(150deg,#c9f2ef,#c6c9f4 55%,#f6cfdd);border:none;border-radius:50%;box-shadow:0 8px 20px rgba(198,201,244,.35);cursor:pointer">{{ playIcon }}</button>
+      <button onClick="{{ onStop }}" title="Stop" style="flex:none;width:46px;height:46px;font:400 12px/1 Inter,system-ui,sans-serif;color:rgba(244,249,255,.85);background:rgba(255,255,255,.1);border:1px solid rgba(238,244,251,.2);border-radius:14px;cursor:pointer">■</button>
+      <button onClick="{{ onLoop }}" title="Loop" style="flex:none;height:46px;padding:0 12px;font:600 11px/1 Nunito,system-ui,sans-serif;color:{{ loopFg }};background:{{ loopBg }};border:1px solid rgba(238,244,251,.2);border-radius:14px;cursor:pointer">Loop</button>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+        <span style="font:500 10.5px/1 JetBrains Mono,monospace;color:rgba(238,244,251,.8)">{{ tempo }} BPM</span>
+        <input type="range" min="50" max="180" step="1" value="{{ tempo }}" onChange="{{ onTempo }}" aria-label="Tempo" style="width:100%">
+      </div>
+    </footer>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const NAMES = ["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const ROOTS = {C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,"E#":5,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11,Cb:11};
+const WHITE = [0,2,4,5,7,9,11];
+const HUES = ["#a8e0e6","#b9ead4","#c6c9f4","#f6c9d8","#f8dcb8","#f2e9b0","#bcd6f5","#d9c4f2","#a6dfd4"];
+const SUFFIX = [
+  ["maj9",[0,4,7,11,14]],["maj7",[0,4,7,11]],["m7b5",[0,3,6,10]],["m11",[0,3,7,10,14,17]],
+  ["m9",[0,3,7,10,14]],["m7",[0,3,7,10]],["m6",[0,3,7,9]],["min",[0,3,7]],["dim7",[0,3,6,9]],
+  ["dim",[0,3,6]],["aug",[0,4,8]],["sus4",[0,5,7]],["sus2",[0,2,7]],["sus",[0,5,7]],
+  ["add9",[0,4,7,14]],["13",[0,4,7,10,14,21]],["11",[0,4,7,10,17]],["9",[0,4,7,10,14]],
+  ["7",[0,4,7,10]],["6",[0,4,7,9]],["5",[0,7]],["m",[0,3,7]],["",[0,4,7]]
+];
+const DEG = {
+  major: [["I",0,["","maj7","maj9"]],["ii",2,["m","m7","m9"]],["iii",4,["m","m7","m9"]],["IV",5,["","maj7","maj9"]],
+          ["V",7,["","7","9"]],["vi",9,["m","m7","m9"]],["vii°",11,["dim","m7b5","m7b5"]],
+          ["bVII",10,["","7","9"]],["bVI",8,["","maj7","maj9"]]],
+  minor: [["i",0,["m","m7","m9"]],["ii°",2,["dim","m7b5","m7b5"]],["bIII",3,["","maj7","maj9"]],["iv",5,["m","m7","m9"]],
+          ["v",7,["m","m7","m9"]],["V",7,["","7","9"]],["bVI",8,["","maj7","maj9"]],["bVII",10,["","7","9"]],
+          ["i(add9)",0,["m","m9","m11"]]]
+};
+const IV = { "":[0,4,7], m:[0,3,7], maj7:[0,4,7,11], maj9:[0,4,7,11,14], m7:[0,3,7,10], m9:[0,3,7,10,14],
+  m11:[0,3,7,10,14,17], "7":[0,4,7,10], "9":[0,4,7,10,14], dim:[0,3,6], m7b5:[0,3,6,10], sus4:[0,5,7], add9:[0,4,7,14] };
+
+function parseChord(raw){
+  let s = (raw || "").trim().split("/")[0].replace(/[()]/g,"").trim();
+  if (!s) return null;
+  const m = s.match(/^([A-G](?:#|b)?)/);
+  if (!m || ROOTS[m[1]] === undefined) return null;
+  const root = ROOTS[m[1]];
+  s = s.slice(m[1].length).replace(/\s+/g,"").replace(/Δ/g,"maj").replace(/-/g,"m").replace(/[°ø]/g,"dim").replace(/\+/g,"aug");
+  for (const [suf, iv] of SUFFIX)
+    if (suf === "" || s.toLowerCase().startsWith(suf.toLowerCase())) return { root, iv:iv.slice(), label: raw.trim().split("/")[0] };
+  return { root, iv:[0,4,7], label: raw.trim() };
+}
+const splitSteps = d => (d || "").split("|").map(x => x.trim()).filter(Boolean);
+const keyRoot = k => { const m = (k||"").match(/^([A-G](?:#|b)?)/); return m ? ROOTS[m[1]] : 0; };
+const isMinor = k => /minor|phrygian|aeolian|dorian/i.test(k || "");
+
+const PITCHED = { Keys:1, Leads:1, Signatures:1, Basses:1 };
+const sampleRoot = s => {
+  if (!PITCHED[s.category]) return null;
+  const base = s.file.split("/").pop().replace(/\.wav$/i, "");
+  const m = base.match(/([A-G])(#|b|s)?(maj7|maj9|maj|min|m7|m9|m11|m|sus|dim|7|9|11|13)?(\d)?$/);
+  if (!m) return null;
+  let r = ROOTS[m[1] + (m[2] === "s" ? "#" : (m[2] || ""))];
+  return r === undefined ? null : r;
+};
+const SND_CATS = ["Basses","Keys","Leads","Drums","FX","Signatures"];
+const SND_HUE = { Basses:"#f8dcb8", Keys:"#c6c9f4", Leads:"#bcd6f5", Drums:"#b9ead4", FX:"#f6c9d8", Signatures:"#f2e9b0" };
+
+class Component extends DCLogic {
+  state = {
+    data:[], query:"", genre:"", libTab:"library",
+    projectName:"Untitled session", progName:"—", progMeta:"", progRoman:"",
+    tiles:[], sel:0, step:-1, playing:false, loop:false, metro:false,
+    tonic:0, scale:"minor", voicing:1, tempo:92, availW:1440, sceneError:"", mTab:"library",
+    sounds:[], sndCat:"", sndQuery:"", sndPlaying:"",
+    instFile:"", instName:"", instLoading:false
+  };
+  mountRef = React.createRef();
+
+  componentDidMount(){
+    this.measure();
+    window.addEventListener("resize", this.onResize = () => this.measure());
+    window.addEventListener("keydown", this.onKey = e => {
+      if (/input|textarea/i.test((e.target.tagName || ""))) return;
+      if (e.code === "Space"){ e.preventDefault(); this.togglePlay(); }
+    });
+    fetch("progressions.json").then(r => r.json()).then(data => {
+      const p = data[0];
+      this.setState({ data }, () => { this.load(p); this.waitThree(); });
+    }).catch(() => this.setState({ sceneError:"progressions.json did not load." }));
+    fetch("sounds.json").then(r => r.json()).then(sounds => this.setState({ sounds })).catch(() => {});
+  }
+
+  audition(s){
+    if (this.au){ this.au.pause(); this.au = null; }
+    if (this.state.sndPlaying === s.file){ this.setState({ sndPlaying:"" }); return; }
+    const a = new Audio(s.file);
+    a.onended = () => { if (this.state.sndPlaying === s.file) this.setState({ sndPlaying:"" }); };
+    a.play().catch(() => {});
+    this.au = a;
+    this.setState({ sndPlaying:s.file });
+  }
+  pickInst(s){
+    if (!s || this.state.instFile === s.file){
+      this.instBuf = null; this.instRoot = 0;
+      this.setState({ instFile:"", instName:"" });
+      return;
+    }
+    const root = sampleRoot(s);
+    if (root === null) return;
+    this.setState({ instFile:s.file, instName:s.name, instLoading:true });
+    fetch(s.file).then(r => r.arrayBuffer())
+      .then(b => this.ctx().decodeAudioData(b))
+      .then(buf => {
+        if (this.dead || this.state.instFile !== s.file) return;
+        this.instBuf = buf; this.instRoot = root;
+        this.setState({ instLoading:false }, () => this.hear(this.state.tiles[this.state.sel]));
+      })
+      .catch(() => this.setState({ instFile:"", instName:"", instLoading:false }));
+  }
+  dragSound(e, s){
+    const name = s.file.split("/").pop();
+    try {
+      const url = new URL(s.file, location.href).href;
+      e.dataTransfer.setData("DownloadURL", "audio/wav:" + name + ":" + url);
+      e.dataTransfer.setData("text/uri-list", url);
+      e.dataTransfer.setData("text/plain", s.name);
+      e.dataTransfer.effectAllowed = "copy";
+    } catch (err) {}
+  }
+  componentWillUnmount(){
+    this.dead = true;
+    window.removeEventListener("resize", this.onResize);
+    window.removeEventListener("keydown", this.onKey);
+    window.removeEventListener("pointermove", this.onMove);
+    window.removeEventListener("pointerdown", this.onDown);
+    document.body.style.cursor = "";
+    clearInterval(this.pi);
+  }
+  componentDidUpdate(prev){
+    this.measure();
+    if (this.renderer) this.fit();
+    if (this.cards && (prev.tonic !== this.state.tonic || prev.scale !== this.state.scale || prev.voicing !== this.state.voicing))
+      this.buildCards();
+  }
+  measure(){
+    const w = window.innerWidth;
+    if (w !== this.state.availW) this.setState({ availW:w });
+  }
+
+  load(p){
+    if (!p) return;
+    const tiles = splitSteps(p.chords_display).map(parseChord).filter(Boolean)
+      .map(c => ({ root:c.root, iv:c.iv, label:c.label, degree:"" }));
+    const romans = (p.roman || "").split(/[–-]/).map(x => x.trim()).filter(Boolean);
+    tiles.forEach((t,i) => t.degree = romans[i] || "");
+    this.setState({
+      tiles, sel:0, step:-1, progName:p.name, projectName:p.name,
+      progMeta:p.genre + " · " + p.subgenre + " · " + p.key, progRoman:p.roman,
+      tonic:keyRoot(p.key), scale:isMinor(p.key) ? "minor" : "major",
+      tempo:Math.max(50, Math.min(180, p.bpm || 92))
+    });
+  }
+
+  degChord(i){
+    const [roman, semi, sufs] = DEG[this.state.scale][i];
+    const suf = sufs[this.state.voicing];
+    const root = (this.state.tonic + semi) % 12;
+    return { root, iv:(IV[suf] || IV[""]).slice(), label:NAMES[root] + suf, degree:roman };
+  }
+  notesOf(t){ return t.iv.map(i => NAMES[(t.root + i) % 12]); }
+
+  addTile(ch){
+    this.setState(s => ({ tiles: s.tiles.concat([ch]), sel: s.tiles.length }));
+    this.hear(ch);
+  }
+  setTile(i, next){
+    this.setState(s => ({ tiles: s.tiles.map((t,j) => j === i ? Object.assign({}, t, next) : t) }));
+    this.hear(Object.assign({}, this.state.tiles[i], next));
+  }
+  move(from, to){
+    if (from === to || from < 0 || to < 0) return;
+    this.setState(s => {
+      const t = s.tiles.slice(), [x] = t.splice(from, 1);
+      t.splice(to, 0, x);
+      return { tiles:t, sel:to };
+    });
+  }
+
+  /* ---------- audio ---------- */
+  ctx(){ if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); return this.ac; }
+  voice(ch, when, dur, gain){
+    if (this.instBuf) return this.sampleVoice(ch, when, dur, gain);
+    return this.synthVoice(ch, when, dur, gain);
+  }
+  sampleVoice(ch, when, dur, gain){
+    const ac = this.ctx(), src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = this.instBuf;
+    src.playbackRate.value = Math.pow(2, (((ch.root - this.instRoot + 18) % 12) - 6) / 12);
+    g.gain.setValueAtTime(gain * 6, when);
+    g.gain.setValueAtTime(gain * 6, when + Math.max(.05, dur - .18));
+    g.gain.linearRampToValueAtTime(0, when + dur);
+    src.connect(g).connect(ac.destination);
+    src.start(when);
+    src.stop(when + dur + .02);
+    (this.live || (this.live = [])).push(src);
+    src.onended = () => { const i = this.live.indexOf(src); if (i > -1) this.live.splice(i, 1); };
+  }
+  killLive(){ (this.live || []).forEach(s => { try { s.stop(); } catch (e) {} }); this.live = []; }
+  synthVoice(ch, when, dur, gain){
+    const ac = this.ctx(), g = ac.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + .03);
+    g.gain.setValueAtTime(gain, when + dur*.5);
+    g.gain.exponentialRampToValueAtTime(.0006, when + dur);
+    g.connect(ac.destination);
+    const notes = [ch.root - 12].concat(ch.iv.map(i => ch.root + i));
+    notes.forEach((n,k) => {
+      const o = ac.createOscillator(), vg = ac.createGain();
+      o.type = k === 0 ? "sine" : "triangle";
+      o.frequency.value = 261.63 * Math.pow(2, n/12);
+      vg.gain.value = (k === 0 ? .9 : 1) / (notes.length + 1);
+      o.connect(vg); vg.connect(g);
+      o.start(when + k*.018); o.stop(when + dur);
+    });
+    this.pulse = 1;
+  }
+  click(when){
+    const ac = this.ctx(), o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = 1400;
+    g.gain.setValueAtTime(.05, when);
+    g.gain.exponentialRampToValueAtTime(.0005, when + .05);
+    o.connect(g); g.connect(ac.destination);
+    o.start(when); o.stop(when + .06);
+  }
+  hear(ch){ if (ch) try { this.voice(ch, this.ctx().currentTime, 1.4, .12); } catch (e) {} }
+
+  togglePlay(){ this.state.playing ? this.stop() : this.play(); }
+  play(){
+    const tiles = this.state.tiles;
+    if (!tiles.length) return;
+    const beat = 60 / this.state.tempo, bar = beat * 4;
+    const run = () => {
+      if (this.dead) return;
+      try {
+        const now = this.ctx().currentTime;
+        tiles.forEach((t,k) => {
+          this.voice(t, now + k*bar, bar*.95, .11);
+          if (this.state.metro) for (let b=0;b<4;b++) this.click(now + k*bar + b*beat);
+        });
+      } catch (e) {}
+    };
+    run();
+    this.setState({ playing:true, step:0 });
+    clearInterval(this.pi);
+    let k = 0;
+    this.pi = setInterval(() => {
+      if (this.dead) return clearInterval(this.pi);
+      k++;
+      if (k >= tiles.length){
+        if (this.state.loop){ k = 0; run(); this.setState({ step:0 }); return; }
+        clearInterval(this.pi);
+        this.setState({ playing:false, step:-1 });
+        return;
+      }
+      this.setState({ step:k });
+    }, bar*1000);
+  }
+  stop(){
+    clearInterval(this.pi);
+    this.killLive();
+    if (this.ac){ try { this.ac.close(); } catch (e) {} this.ac = null; }
+    this.setState({ playing:false, step:-1 });
+  }
+
+  /* ---------- MIDI ---------- */
+  vlq(n){ const o = [n & 0x7f]; n >>= 7; while (n > 0){ o.unshift((n & 0x7f) | 0x80); n >>= 7; } return o; }
+  midiBytes(chords, bpm, name){
+    const TPQ = 480, BAR = TPQ*4, ev = [];
+    const push = (d, b) => ev.push(...this.vlq(d), ...b);
+    const us = Math.round(60000000 / (bpm || 92));
+    push(0, [0xff,0x51,0x03,(us>>16)&0xff,(us>>8)&0xff,us&0xff]);
+    const nm = (name || "progression").slice(0,60).split("").map(c => c.charCodeAt(0) & 0x7f);
+    push(0, [0xff,0x03,nm.length,...nm]);
+    chords.forEach(ch => {
+      if (!ch) return;
+      const notes = [48 + ch.root - 12].concat(ch.iv.map(i => 48 + ch.root + i));
+      notes.forEach((n,k) => push(0, [0x90, n & 0x7f, k === 0 ? 0x58 : 0x48]));
+      notes.forEach((n,k) => push(k === 0 ? BAR : 0, [0x80, n & 0x7f, 0]));
+    });
+    push(0, [0xff,0x2f,0x00]);
+    const len = ev.length;
+    return new Uint8Array([0x4d,0x54,0x68,0x64,0,0,0,6,0,0,0,1,(TPQ>>8)&0xff,TPQ&0xff,
+      0x4d,0x54,0x72,0x6b,(len>>>24)&0xff,(len>>>16)&0xff,(len>>>8)&0xff,len&0xff].concat(ev));
+  }
+  midiUrl(chords, bpm, name){
+    const b = this.midiBytes(chords, bpm, name);
+    let s = "";
+    for (let i=0;i<b.length;i++) s += String.fromCharCode(b[i]);
+    return "data:audio/midi;base64," + btoa(s);
+  }
+  slug(n){ return (n || "progression").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase(); }
+  dragMidi(e, chords, name){
+    const file = this.slug(name) + ".mid";
+    try {
+      e.dataTransfer.setData("DownloadURL", "audio/midi:" + file + ":" + this.midiUrl(chords, this.state.tempo, name));
+      e.dataTransfer.setData("text/plain", chords.map(c => c.label).join(" | "));
+      e.dataTransfer.effectAllowed = "copy";
+    } catch (err) {}
+  }
+
+  /* ---------- 3D water stage ---------- */
+  waitThree(){
+    let n = 0;
+    const go = () => {
+      if (this.dead) return;
+      if (window.THREE){ try { this.init(); } catch (e){ this.setState({ sceneError:String(e.message || e) }); } return; }
+      if (n++ < 130) setTimeout(go, 60);
+    };
+    go();
+  }
+  fit(){
+    const el = this.mountRef.current, c = this.renderer && this.renderer.domElement;
+    if (!el || !c || !el.clientWidth) return;
+    if (Math.abs(c.clientWidth - el.clientWidth) < 1 && Math.abs(c.clientHeight - el.clientHeight) < 1) return;
+    this.cam.aspect = el.clientWidth / Math.max(el.clientHeight,1);
+    this.cam.updateProjectionMatrix();
+    this.renderer.setSize(el.clientWidth, el.clientHeight);
+    this.caustic.material.uniforms.uAspect.value = this.cam.aspect;
+    this.frame();
+  }
+  noteTex(glyph, col){
+    const T = window.THREE, c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    x.font = "46px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.shadowColor = col; x.shadowBlur = 14; x.fillStyle = col;
+    x.fillText(glyph, 32, 36);
+    return new T.CanvasTexture(c);
+  }
+  cardTex(label, roman, hi){
+    const T = window.THREE, c = document.createElement("canvas");
+    c.width = 256; c.height = 160;
+    const x = c.getContext("2d");
+    const g = x.createLinearGradient(0, 0, 220, 140);
+    g.addColorStop(0, hi ? "rgba(214,247,247,.94)" : "rgba(206,228,248,.5)");
+    g.addColorStop(.55, hi ? "rgba(204,201,246,.86)" : "rgba(168,178,226,.34)");
+    g.addColorStop(1, hi ? "rgba(246,207,221,.82)" : "rgba(196,168,200,.28)");
+    const r = 26, w = 216, h = 128, ox = 20, oy = 16;
+    x.beginPath(); x.moveTo(ox + r, oy);
+    x.arcTo(ox + w, oy, ox + w, oy + h, r); x.arcTo(ox + w, oy + h, ox, oy + h, r);
+    x.arcTo(ox, oy + h, ox, oy, r); x.arcTo(ox, oy, ox + w, oy, r);
+    x.closePath();
+    x.fillStyle = g; x.fill();
+    x.lineWidth = hi ? 4 : 2;
+    x.strokeStyle = hi ? "rgba(255,255,255,.95)" : "rgba(238,247,255,.55)";
+    x.stroke();
+    x.textAlign = "center";
+    x.fillStyle = hi ? "#0a1a38" : "rgba(12,30,62,.82)";
+    x.font = "700 52px Nunito, system-ui, sans-serif";
+    x.fillText(label, ox + w/2, oy + 74);
+    x.font = "500 22px 'JetBrains Mono', monospace";
+    x.fillStyle = hi ? "rgba(10,26,56,.72)" : "rgba(12,30,62,.6)";
+    x.fillText(roman, ox + w/2, oy + 106);
+    return new T.CanvasTexture(c);
+  }
+  dotTex(){
+    const T = window.THREE, c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,"rgba(255,255,255,.95)"); g.addColorStop(.34,"rgba(188,214,245,.55)"); g.addColorStop(1,"rgba(168,224,230,0)");
+    x.fillStyle = g; x.fillRect(0,0,64,64);
+    return new T.CanvasTexture(c);
+  }
+  init(){
+    const T = window.THREE, el = this.mountRef.current;
+    if (!el) return;
+    const scene = new T.Scene();
+    const cam = new T.PerspectiveCamera(48, el.clientWidth/Math.max(el.clientHeight,1), .1, 200);
+    cam.position.set(0,0,18);
+    const renderer = new T.WebGLRenderer({ antialias:true, alpha:true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(renderer.domElement);
+    Object.assign(this, { T, scene, cam, renderer });
+
+    const caustic = new T.Mesh(new T.PlaneGeometry(2,2), new T.ShaderMaterial({
+      transparent:true, depthWrite:false, blending:T.AdditiveBlending,
+      uniforms:{ uTime:{value:0}, uPulse:{value:0}, uAspect:{value:cam.aspect} },
+      vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }",
+      fragmentShader:[
+        "precision highp float; varying vec2 vUv; uniform float uTime, uPulse, uAspect;",
+        "float band(vec2 p, float t){",
+        " float a = sin(p.x*7.0 + t*0.5) + sin(p.y*6.0 - t*0.42) + sin((p.x+p.y)*5.0 + t*0.31);",
+        " float b = sin(p.x*11.0 - t*0.33) + sin(p.y*9.0 + t*0.51);",
+        " return pow(abs(sin(a*0.7 + b*0.35)), 8.0);",
+        "}",
+        "void main(){",
+        " vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0) * 3.4;",
+        " float c = band(p, uTime) * 0.9 + band(p*1.7 + 4.0, uTime*0.7) * 0.45;",
+        " float depth = smoothstep(1.05, -0.15, vUv.y);",
+        " vec3 col = mix(vec3(0.66,0.90,0.94), vec3(0.72,0.74,0.96), vUv.x);",
+        " float r = length(p) - uTime*0.0;",
+        " float ring = uPulse * exp(-pow((length(p) - (1.0-uPulse)*3.2), 2.0) * 3.0);",
+        " float a = c * depth * 0.5 + ring * 0.35;",
+        " gl_FragColor = vec4(col, clamp(a, 0.0, 0.85));",
+        "}"
+      ].join("\n")
+    }));
+    caustic.frustumCulled = false;
+    scene.add(caustic);
+    this.caustic = caustic;
+
+    const dot = this.dotTex();
+    const orb = new T.Mesh(new T.SphereGeometry(3.1, 48, 32), new T.MeshBasicMaterial({
+      color:0x9fd8ea, transparent:true, opacity:.1, blending:T.AdditiveBlending, wireframe:true }));
+    orb.position.set(0,-1.4,-6); scene.add(orb); this.orb = orb;
+    const halo = new T.Sprite(new T.SpriteMaterial({ map:dot, transparent:true, opacity:.3, blending:T.AdditiveBlending, depthWrite:false, color:new T.Color(0xbcd6f5) }));
+    halo.scale.set(16,16,1); halo.position.copy(orb.position); scene.add(halo); this.halo = halo;
+
+    const N = 520, pos = new Float32Array(N*3);
+    this.motes = [];
+    for (let i=0;i<N;i++){
+      const x = (Math.random()-.5)*46, y = (Math.random()-.5)*30, z = -Math.random()*26;
+      pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = z;
+      this.motes.push({ sp: .01 + Math.random()*.03, ph: Math.random()*6.28 });
+    }
+    const pg = new T.BufferGeometry();
+    pg.setAttribute("position", new T.BufferAttribute(pos,3));
+    this.motesGeo = pg;
+    scene.add(new T.Points(pg, new T.PointsMaterial({ size:.3, map:dot, transparent:true, opacity:.5, blending:T.AdditiveBlending, depthWrite:false, color:0xdfeefb })));
+
+    const glyphs = ["\u266A","\u266B","\u2669","\u266C"];
+    this.noteTex_ = [];
+    glyphs.forEach(g => ["#bff0f2","#cfe0fb","#cfc4f2","#f6cbbd"].forEach(c => this.noteTex_.push(this.noteTex(g,c))));
+    this.floaters = [];
+    for (let i=0;i<26;i++){
+      const s = new T.Sprite(new T.SpriteMaterial({ map:this.noteTex_[(Math.random()*this.noteTex_.length)|0], transparent:true, opacity:.5, depthWrite:false, blending:T.AdditiveBlending }));
+      s.scale.set(1.1,1.1,1);
+      s.position.set((Math.random()-.5)*38, (Math.random()-.5)*26, -2 - Math.random()*16);
+      scene.add(s);
+      this.floaters.push({ s, sp:.008 + Math.random()*.02, spin:(Math.random()-.5)*.01, ph:Math.random()*6.28 });
+    }
+    this.cards = [];
+    this.cardGroup = new T.Group();
+    scene.add(this.cardGroup);
+    this.buildCards();
+
+    this.trail = [];
+    for (let i=0;i<40;i++){
+      const s = new T.Sprite(new T.SpriteMaterial({ map:this.noteTex_[0], transparent:true, opacity:0, depthWrite:false, blending:T.AdditiveBlending }));
+      s.scale.set(1,1,1); s.position.set(0,9999,0); scene.add(s);
+      this.trail.push({ s, life:0, vx:0, vy:0 });
+    }
+    this.head = 0;
+    this.ptr = new T.Vector2(0,0); this.ptrS = new T.Vector2(0,0);
+    this.spawn = new T.Vector3();
+    this.pulse = 0;
+
+    window.addEventListener("pointermove", this.onMove = e => {
+      this.ptr.set(e.clientX/window.innerWidth*2-1, -(e.clientY/window.innerHeight*2-1));
+      const v = new T.Vector3(this.ptr.x, this.ptr.y, .5).unproject(this.cam);
+      const dir = v.sub(this.cam.position).normalize();
+      this.spawn.copy(this.cam.position).add(dir.multiplyScalar(16));
+      this.hasPtr = true;
+      this.pickCard(e, false);
+    });
+    window.addEventListener("pointerdown", this.onDown = e => this.pickCard(e, true));
+    this.ray = new T.Raycaster();
+
+    this.t0 = performance.now();
+    this.loopFrame();
+  }
+  buildCards(){
+    const T = this.T;
+    if (!T || !this.cardGroup) return;
+    const pads = DEG[this.state.scale];
+    if (!this.cards.length){
+      for (let i=0;i<pads.length;i++){
+        const sp = new T.Sprite(new T.SpriteMaterial({ transparent:true, opacity:.42, depthWrite:false }));
+        sp.scale.set(3.0, 1.9, 1);
+        sp.position.set((Math.random()-.5)*40, (Math.random()-.5)*26, -4 - Math.random()*13);
+        this.cardGroup.add(sp);
+        this.cards.push({ s:sp, i, sp:.006 + Math.random()*.014, ph:Math.random()*6.28, hot:0 });
+      }
+    }
+    this.cards.forEach(c => {
+      const ch = this.degChord(c.i % pads.length);
+      c.chord = ch;
+      if (c.s.material.map) c.s.material.map.dispose();
+      c.s.material.map = this.cardTex(ch.label, ch.degree, false);
+      c.hotMap = null;
+      c.s.material.needsUpdate = true;
+    });
+  }
+  emit(){
+    const n = this.trail[this.head];
+    this.head = (this.head + 1) % this.trail.length;
+    n.s.material.map = this.noteTex_[(Math.random()*this.noteTex_.length)|0];
+    n.s.material.needsUpdate = true;
+    n.s.position.copy(this.spawn);
+    n.s.position.x += (Math.random()-.5)*.8;
+    n.vx = (Math.random()-.5)*.03; n.vy = .02 + Math.random()*.03;
+    n.life = 1;
+  }
+  pickCard(e, commit){
+    if (!this.cards || !this.cards.length) return;
+    if (e.target && e.target.closest && e.target.closest("header,aside,footer,main,button,input,a,[draggable],[data-ui]")){
+      if (this.hotCard){ this.hotCard = null; document.body.style.cursor = ""; }
+      return;
+    }
+    this.ray.setFromCamera(this.ptr, this.cam);
+    const hit = this.ray.intersectObjects(this.cards.map(c => c.s))[0];
+    const card = hit && this.cards.find(c => c.s === hit.object);
+    this.hotCard = card || null;
+    document.body.style.cursor = card ? "pointer" : "";
+    if (card && commit){
+      this.pulse = 1;
+      this.addTile(Object.assign({}, card.chord, { iv:card.chord.iv.slice() }));
+    }
+  }
+  loopFrame = () => {
+    if (this.dead) return;
+    requestAnimationFrame(this.loopFrame);
+    this.frame();
+  };
+  frame(){
+    if (!this.renderer) return;
+    const t = (performance.now() - this.t0)/1000;
+    this.caustic.material.uniforms.uTime.value = t;
+    this.pulse = Math.max(0, (this.pulse || 0) - .012);
+    this.caustic.material.uniforms.uPulse.value = this.pulse;
+
+    this.ptrS.lerp(this.ptr, .05);
+    this.cam.position.x = this.ptrS.x * 1.5;
+    this.cam.position.y = this.ptrS.y * 1.0;
+    this.cam.lookAt(0, 0, -4);
+
+    const s = 1 + this.pulse*.09;
+    this.orb.scale.setScalar(s);
+    this.orb.rotation.y = t*.06;
+    this.orb.rotation.x = Math.sin(t*.2)*.2;
+    this.orb.material.opacity = .09 + this.pulse*.22;
+    this.halo.material.opacity = .22 + this.pulse*.3;
+    this.halo.scale.setScalar(16 + this.pulse*5);
+
+    const p = this.motesGeo.attributes.position.array;
+    for (let i=0;i<this.motes.length;i++){
+      const m = this.motes[i];
+      p[i*3+1] += m.sp;
+      p[i*3] += Math.sin(t*.4 + m.ph)*.004;
+      if (p[i*3+1] > 16) p[i*3+1] = -16;
+    }
+    this.motesGeo.attributes.position.needsUpdate = true;
+
+    for (const f of this.floaters){
+      f.s.position.y += f.sp;
+      f.s.position.x += Math.sin(t*.3 + f.ph)*.006;
+      f.s.material.rotation += f.spin;
+      if (f.s.position.y > 14) f.s.position.y = -14;
+      f.s.material.opacity = .28 + .22*Math.sin(t*.5 + f.ph);
+    }
+    for (const c of this.cards){
+      c.s.position.y += c.sp;
+      c.s.position.x += Math.sin(t*.24 + c.ph)*.005;
+      if (c.s.position.y > 15) c.s.position.y = -15;
+      const hot = this.hotCard === c;
+      if (hot && !c.hotMap){
+        c.hotMap = this.cardTex(c.chord.label, c.chord.degree, true);
+        c.s.material.map = c.hotMap; c.s.material.needsUpdate = true;
+      } else if (!hot && c.hotMap){
+        c.s.material.map = this.cardTex(c.chord.label, c.chord.degree, false);
+        c.hotMap = null; c.s.material.needsUpdate = true;
+      }
+      const tgt = hot ? .95 : .3 + .12*Math.sin(t*.4 + c.ph);
+      c.s.material.opacity += (tgt - c.s.material.opacity)*.12;
+      const sc = hot ? 3.5 : 3.0;
+      c.s.scale.x += (sc - c.s.scale.x)*.14;
+      c.s.scale.y += (sc*.63 - c.s.scale.y)*.14;
+    }
+    if (this.hasPtr && (this.fc = (this.fc||0)+1) % 4 === 0) this.emit();
+    for (const n of this.trail){
+      if (n.life <= 0){ if (n.s.material.opacity > .002) n.s.material.opacity *= .85; continue; }
+      n.life -= .014;
+      n.s.position.x += n.vx; n.s.position.y += n.vy;
+      n.s.material.opacity = Math.max(0, n.life)*.8;
+      n.s.material.rotation += .006;
+    }
+    this.renderer.render(this.scene, this.cam);
+  }
+
+  renderVals(){
+    const st = this.state, tiles = st.tiles, sel = Math.min(st.sel, Math.max(0, tiles.length-1));
+    const narrow = st.availW < 1180;
+    const mobile = st.availW < 760;
+    const t = tiles[sel];
+    const on = (a) => a
+      ? { fg:"#0d2140", bg:"linear-gradient(150deg,#c9f2ef,#c8c6f3 52%,#f6cfdd)" }
+      : { fg:"rgba(244,249,255,.78)", bg:"rgba(255,255,255,.08)" };
+
+    const genreList = [...new Set(st.data.map(p => p.genre))];
+    const hueOf = g => HUES[Math.max(0, genreList.indexOf(g)) % HUES.length];
+    const visible = p => {
+      const q = st.query.trim().toLowerCase();
+      if (st.genre && p.genre !== st.genre) return false;
+      if (!q) return true;
+      return [p.name,p.reference,p.genre,p.subgenre,p.key,p.roman,p.chords_display,(p.mood||[]).join(" ")]
+        .join(" ").toLowerCase().includes(q);
+    };
+
+    const set = t ? t.iv.map(i => (t.root + i) % 12) : [];
+    const keyboard = [];
+    let wi = 0;
+    for (let i=0;i<24;i++){
+      const pc = i % 12, active = set.includes(pc);
+      if (WHITE.includes(pc)){
+        keyboard.push({ left:(wi*7.14)+"%", w:"6.5%", h:"52px", z:1,
+          bg: active ? "linear-gradient(180deg,#c9f2ef,#c6c9f4)" : "rgba(246,248,252,.9)",
+          glow: active ? "0 0 16px rgba(198,201,244,.9)" : "none" });
+        wi++;
+      } else {
+        keyboard.push({ left:(wi*7.14-2.15)+"%", w:"4.3%", h:"33px", z:2,
+          bg: active ? "linear-gradient(180deg,#a9a7e4,#3a4a86)" : "#16305c",
+          glow: active ? "0 0 14px rgba(168,224,230,.8)" : "none" });
+      }
+    }
+
+    const subsFor = c => {
+      if (!c) return [];
+      const isMin = c.iv.includes(3);
+      return [
+        { chord: NAMES[(c.root+6)%12] + "7", why:"tritone sub", root:(c.root+6)%12, iv:IV["7"] },
+        { chord: NAMES[(c.root + (isMin ? 3 : 9))%12] + (isMin ? "maj7" : "m7"), why: isMin ? "relative major" : "relative minor",
+          root:(c.root + (isMin ? 3 : 9))%12, iv: isMin ? IV.maj7 : IV.m7 },
+        { chord: NAMES[c.root] + "sus4", why:"suspend the third", root:c.root, iv:IV.sus4 },
+        { chord: NAMES[(c.root+7)%12] + "7", why:"secondary dominant", root:(c.root+7)%12, iv:IV["7"] }
+      ];
+    };
+
+    return {
+      mountRef: this.mountRef,
+      isMobile: mobile, isDesktop: !mobile,
+      mTabs: [
+        { label:"Library", select:() => this.setState({ mTab:"library" }), ...on(st.mTab === "library") },
+        { label:"Scale", select:() => this.setState({ mTab:"scale" }), ...on(st.mTab === "scale") },
+        { label:"Chord", select:() => this.setState({ mTab:"chord" }), ...on(st.mTab === "chord") },
+        { label:"Sounds", select:() => this.setState({ mTab:"sounds" }), ...on(st.mTab === "sounds") }
+      ],
+      showMLibrary: st.mTab === "library", showMScale: st.mTab === "scale", showMChord: st.mTab === "chord",
+      leftW: narrow ? "204px" : "252px",
+      rightW: narrow ? "220px" : "264px",
+      projectName: st.projectName,
+      onProjectName: e => this.setState({ projectName:e.target.value }),
+      progName: st.progName, progMeta: st.progMeta, progRoman: st.progRoman,
+      keyPicker: NAMES.map((n,i) => ({ label:n, title:n + " " + st.scale, select:() => this.setState({ tonic:i }), ...on(i === st.tonic) })),
+      scalePicker: [
+        { label:"Major", select:() => this.setState({ scale:"major" }), ...on(st.scale === "major") },
+        { label:"Minor", select:() => this.setState({ scale:"minor" }), ...on(st.scale === "minor") }
+      ],
+      scaleName: NAMES[st.tonic] + " " + st.scale,
+      midiFile: this.slug(st.projectName) + ".mid",
+      midiUrl: tiles.length ? this.midiUrl(tiles, st.tempo, st.projectName) : "#",
+      onDragProg: e => this.dragMidi(e, tiles, st.projectName),
+
+      libTabs: [
+        { label:"Library", select:() => this.setState({ libTab:"library" }), ...on(st.libTab === "library") },
+        { label:"Scale", select:() => this.setState({ libTab:"scale" }), ...on(st.libTab === "scale") },
+        { label:"Sounds", select:() => this.setState({ libTab:"sounds" }), ...on(st.libTab === "sounds") }
+      ],
+      showLibrary: st.libTab === "library", showDegrees: st.libTab === "scale",
+      showSounds: st.libTab === "sounds", showMSounds: st.mTab === "sounds",
+      sndQuery: st.sndQuery,
+      onSndQuery: e => this.setState({ sndQuery:e.target.value }),
+      sndCats: [{ label:"All", key:"" }].concat(SND_CATS.map(c => ({ label:c, key:c }))).map(c => ({
+        label:c.label, dot: c.key ? SND_HUE[c.key] : "#c9f2ef",
+        select: () => this.setState({ sndCat:c.key }),
+        fg: st.sndCat === c.key ? "#0d2140" : "rgba(244,249,255,.8)",
+        bg: st.sndCat === c.key ? "rgba(201,242,239,.9)" : "rgba(255,255,255,.07)",
+        bd: st.sndCat === c.key ? "rgba(201,242,239,.9)" : "rgba(238,244,251,.16)"
+      })),
+      soundCount: st.sounds.length + " sounds",
+      sounds: st.sounds.filter(s =>
+        (!st.sndCat || s.category === st.sndCat) &&
+        (!st.sndQuery || (s.name + " " + s.desc + " " + s.category).toLowerCase().includes(st.sndQuery.toLowerCase()))
+      ).map(s => ({
+        name:s.name, desc:s.desc, cat:s.category, file:s.file,
+        dl: s.file.split("/").pop(),
+        kb: (s.kb ? Math.round(s.kb) + " kb" : ""),
+        hue: SND_HUE[s.category] || "#c9f2ef",
+        icon: st.sndPlaying === s.file ? "❙❙" : "▶",
+        bg: st.sndPlaying === s.file ? "rgba(201,242,239,.16)" : "rgba(255,255,255,.07)",
+        bd: st.sndPlaying === s.file ? "rgba(201,242,239,.6)" : "rgba(238,244,251,.14)",
+        play: () => this.audition(s),
+        drag: e => this.dragSound(e, s),
+        canInst: sampleRoot(s) !== null,
+        instLabel: st.instFile === s.file ? (st.instLoading ? "…" : "Playing chords") : "Use as chords",
+        instFg: st.instFile === s.file ? "#0d2140" : "rgba(238,244,251,.6)",
+        instBg: st.instFile === s.file ? SND_HUE[s.category] : "rgba(255,255,255,.08)",
+        useInst: () => this.pickInst(s)
+      })),
+      instName: st.instName || "Tidepool synth",
+      instActive: !!st.instFile,
+      clearInst: () => this.pickInst(null),
+      instFg: st.instFile ? "#0d2140" : "rgba(238,244,251,.65)",
+      instBg: st.instFile ? "linear-gradient(150deg,#c9f2ef,#c8c6f3 52%,#f6cfdd)" : "rgba(255,255,255,.08)",
+      query: st.query,
+      onQuery: e => this.setState({ query:e.target.value }),
+      genres: [{ label:"All", key:"" }].concat(genreList.map(g => ({ label:g, key:g }))).map(g => ({
+        label:g.label, dot: g.key ? hueOf(g.key) : "#bff0f2",
+        select: () => this.setState({ genre:g.key }),
+        fg: st.genre === g.key ? "#0d2140" : "rgba(244,249,255,.8)",
+        bg: st.genre === g.key ? "rgba(191,240,242,.9)" : "rgba(255,255,255,.08)",
+        bd: st.genre === g.key ? "rgba(191,240,242,.9)" : "rgba(238,244,251,.16)"
+      })),
+      library: st.data.filter(visible).map(p => ({
+        name:p.name, meta:p.key + " · " + p.bpm + " BPM · " + p.chords_display,
+        dot:hueOf(p.genre), select:() => this.load(p),
+        bg: p.name === st.progName ? "rgba(255,255,255,.2)" : "rgba(255,255,255,.07)",
+        bd: p.name === st.progName ? "rgba(191,240,242,.75)" : "rgba(238,244,251,.14)"
+      })),
+      degreePads: DEG[st.scale].map((d,i) => {
+        const c = this.degChord(i);
+        return { roman:c.degree, chord:c.label, notes:this.notesOf(c).join(" "), hue:HUES[i % HUES.length], add:() => this.addTile(c) };
+      }),
+      voicingPicker: ["Triad","7th","9th"].map((l,i) => ({ label:l, select:() => this.setState({ voicing:i }), ...on(i === st.voicing) })),
+      onAddDefault: () => { this.setState({ libTab:"scale" }); this.addTile(this.degChord(0)); },
+
+      tiles: tiles.map((tt,i) => ({
+        chord:tt.label, degree:tt.degree || "—", bar:"bar " + (i+1),
+        notes:this.notesOf(tt), voicing:tt.iv.length + " voices",
+        hue:HUES[i % HUES.length],
+        title:tt.label + " — click to edit, drag to reorder",
+        bg: i === sel ? "rgba(255,255,255,.26)" : i === st.step ? "rgba(191,240,242,.3)" : "rgba(255,255,255,.13)",
+        bd: i === sel ? "rgba(201,244,242,.9)" : i === st.step ? "rgba(191,240,242,.8)" : "rgba(238,244,251,.24)",
+        shadow: i === st.step
+          ? "0 22px 50px rgba(168,224,230,.5), inset 0 1px 0 rgba(255,255,255,.5)"
+          : i === sel ? "0 20px 44px rgba(10,24,54,.45), inset 0 1px 0 rgba(255,255,255,.45)"
+          : "0 12px 28px rgba(10,24,54,.32), inset 0 1px 0 rgba(255,255,255,.3)",
+        transform: i === st.step ? "translateZ(56px) translateY(-16px) scale(1.05)"
+          : i === sel ? "translateZ(30px) translateY(-8px) rotateY(-4deg)" : "translateZ(0) rotateY(-2deg)",
+        sheen: i === st.step
+          ? "linear-gradient(150deg, rgba(255,255,255,.4), rgba(168,224,230,.12) 46%, transparent 70%)"
+          : "linear-gradient(150deg, rgba(255,255,255,.22), transparent 52%)",
+        select: () => { this.setState({ sel:i }); this.hear(tt); },
+        keyDown: e => {
+          if (e.key === "ArrowLeft"){ e.preventDefault(); this.move(i, i-1); }
+          else if (e.key === "ArrowRight"){ e.preventDefault(); this.move(i, i+1); }
+          else if (e.key === "Backspace" || e.key === "Delete"){ e.preventDefault(); this.setState(s => ({ tiles:s.tiles.filter((_,j) => j !== i), sel:Math.max(0,i-1) })); }
+          else if (e.key === "Enter"){ this.setState({ sel:i }); this.hear(tt); }
+        },
+        dragStart: e => { this.from = i; this.dragMidi(e, [tt], st.projectName + " " + tt.label); },
+        dragOver: e => { e.preventDefault(); },
+        drop: e => { e.preventDefault(); if (this.from !== undefined) this.move(this.from, i); this.from = undefined; },
+        dragMidi: e => { e.stopPropagation(); this.dragMidi(e, [tt], st.projectName + " " + tt.label); }
+      })),
+      onTileDragOver: e => e.preventDefault(),
+
+      selChord: t ? t.label : "—",
+      selDegree: t ? (t.degree ? t.degree + " · " + this.notesOf(t).join(" ") : this.notesOf(t).join(" ")) : "add a chord",
+      keyboard,
+      selVoicings: ["Triad","7th","9th"].map((l,i) => ({
+        label:l, ...on(t && t.iv.length === (i === 0 ? 3 : i === 1 ? 4 : 5)),
+        select: () => {
+          if (!t) return;
+          const base = t.iv.includes(3) ? (i === 0 ? IV.m : i === 1 ? IV.m7 : IV.m9) : (i === 0 ? IV[""] : i === 1 ? IV.maj7 : IV.maj9);
+          const label = NAMES[t.root] + (t.iv.includes(3) ? (i === 0 ? "m" : i === 1 ? "m7" : "m9") : (i === 0 ? "" : i === 1 ? "maj7" : "maj9"));
+          this.setTile(sel, { iv:base.slice(), label });
+        }
+      })),
+      inversions: ["Root","1st","2nd"].map((l,i) => ({
+        label:l, title:l + " inversion",
+        ...on(t && (t.inv || 0) === i),
+        select: () => {
+          if (!t) return;
+          const base = t.base || t.iv;
+          let iv = base.slice();
+          for (let k=0;k<i;k++) iv = iv.slice(1).concat([iv[0] + 12]);
+          this.setTile(sel, { iv, base, inv:i });
+        }
+      })),
+      subs: subsFor(t).map(x => ({
+        chord:x.chord, why:x.why,
+        select: () => this.setTile(sel, { root:x.root, iv:x.iv.slice(), label:x.chord, degree:"sub", base:null, inv:0 })
+      })),
+      onPlaySel: () => this.hear(t),
+      onRemoveSel: () => this.setState(s => ({ tiles:s.tiles.filter((_,j) => j !== sel), sel:Math.max(0, sel-1) })),
+
+      playIcon: st.playing ? "❚❚" : "▶",
+      onPlay: () => this.togglePlay(),
+      onStop: () => this.stop(),
+      onLoop: () => this.setState({ loop: !st.loop }),
+      loopFg: st.loop ? "#0d2140" : "rgba(244,249,255,.8)",
+      loopBg: st.loop ? "rgba(191,240,242,.9)" : "rgba(255,255,255,.09)",
+      onMetro: () => this.setState({ metro: !st.metro }),
+      metroFg: st.metro ? "#0d2140" : "rgba(244,249,255,.8)",
+      metroBg: st.metro ? "rgba(191,240,242,.9)" : "rgba(255,255,255,.09)",
+      tempo: st.tempo,
+      onTempo: e => this.setState({ tempo: +e.target.value }),
+      playPct: tiles.length && st.step >= 0 ? Math.round((st.step+1)/tiles.length*100) + "%" : "0%",
+      timeline: tiles.map((tt,i) => ({
+        title:"bar " + (i+1) + " · " + tt.label,
+        bg: i === st.step ? "linear-gradient(90deg,#a8e0e6,#b9bdf0)" : "rgba(255,255,255,.14)",
+        glow: i === st.step ? "0 0 12px rgba(168,224,230,.8)" : "none"
+      })),
+      barCount: tiles.length + (tiles.length === 1 ? " bar" : " bars")
+    };
+  }
+}
+</script>
+</body>
+</html>

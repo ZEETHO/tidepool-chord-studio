@@ -1,0 +1,352 @@
+[
+ {
+  "category": "Basses",
+  "name": "808 Sub C1",
+  "desc": "Deep sub with fast pitch drop and saturation",
+  "file": "audio/808-sub-C1.wav",
+  "kb": 172.3
+ },
+ {
+  "category": "Basses",
+  "name": "808 Sub E1",
+  "desc": "Deep sub with fast pitch drop and saturation",
+  "file": "audio/808-sub-E1.wav",
+  "kb": 172.3
+ },
+ {
+  "category": "Basses",
+  "name": "808 Sub G1",
+  "desc": "Deep sub with fast pitch drop and saturation",
+  "file": "audio/808-sub-G1.wav",
+  "kb": 172.3
+ },
+ {
+  "category": "Basses",
+  "name": "Reese Bass C2",
+  "desc": "Detuned saws with slow filter LFO — DnB/dubstep-ready",
+  "file": "audio/reese-C2.wav",
+  "kb": 258.4
+ },
+ {
+  "category": "Basses",
+  "name": "Sub Sine C1",
+  "desc": "Pure sine sub with a hint of saturation",
+  "file": "audio/sub-sine-C1.wav",
+  "kb": 172.3
+ },
+ {
+  "category": "Basses",
+  "name": "Funk Bass E2",
+  "desc": "Snappy square-wave synth bass with filter env",
+  "file": "audio/funk-bass-E2.wav",
+  "kb": 129.2
+ },
+ {
+  "category": "Keys",
+  "name": "Neo-Soul Rhodes — Cmaj9",
+  "desc": "FM tine Rhodes with tremolo, verb — for neo-soul progressions",
+  "file": "audio/rhodes-Cmaj9.wav",
+  "kb": 301.5
+ },
+ {
+  "category": "Keys",
+  "name": "Neo-Soul Rhodes — Am9",
+  "desc": "Same Rhodes patch on a minor 9 voicing",
+  "file": "audio/rhodes-Am9.wav",
+  "kb": 301.5
+ },
+ {
+  "category": "Keys",
+  "name": "Gospel B3 — Cmaj9",
+  "desc": "Additive drawbar organ with Leslie sim",
+  "file": "audio/gospel-organ-Cmaj9.wav",
+  "kb": 344.6
+ },
+ {
+  "category": "Keys",
+  "name": "Gospel B3 — Fm7",
+  "desc": "Same organ patch on a minor 7 chord",
+  "file": "audio/gospel-organ-Fm7.wav",
+  "kb": 344.6
+ },
+ {
+  "category": "Keys",
+  "name": "Trap Pluck — Am",
+  "desc": "Detuned saws with filter envelope + delay — modern trap top",
+  "file": "audio/trap-pluck-Am.wav",
+  "kb": 172.3
+ },
+ {
+  "category": "Keys",
+  "name": "Warm Pad — Cmaj9",
+  "desc": "Detuned saw pad with hall reverb — for ambient / cinematic",
+  "file": "audio/warm-pad-Cmaj9.wav",
+  "kb": 516.8
+ },
+ {
+  "category": "Leads",
+  "name": "Supersaw Lead C5",
+  "desc": "7-voice detuned supersaw — EDM/trance staple",
+  "file": "audio/supersaw-C5.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "Leads",
+  "name": "Synthwave Lead C5",
+  "desc": "Saw + PWM + delay — 80s neon lead",
+  "file": "audio/synthwave-lead-C5.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "Leads",
+  "name": "Trap \"Flute\" C5",
+  "desc": "Sine + breath noise + vibrato — trap flute-alike",
+  "file": "audio/trap-flute-C5.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "Drums",
+  "name": "Kick 808 Deep",
+  "desc": "Deep 808 kick with pitch drop and saturation",
+  "file": "audio/kick-808-deep.wav",
+  "kb": 68.9
+ },
+ {
+  "category": "Drums",
+  "name": "Kick Punchy",
+  "desc": "Punchy hip-hop kick — click + tone",
+  "file": "audio/kick-punchy.wav",
+  "kb": 34.5
+ },
+ {
+  "category": "Drums",
+  "name": "Kick House",
+  "desc": "Tight 4-on-floor house kick",
+  "file": "audio/kick-house.wav",
+  "kb": 43.1
+ },
+ {
+  "category": "Drums",
+  "name": "Snare Boombap",
+  "desc": "Classic boom-bap snare — body + crack",
+  "file": "audio/snare-boombap.wav",
+  "kb": 30.2
+ },
+ {
+  "category": "Drums",
+  "name": "Snare Trap",
+  "desc": "Bright trap snare — mostly noise, minimal body",
+  "file": "audio/snare-trap.wav",
+  "kb": 25.9
+ },
+ {
+  "category": "Drums",
+  "name": "Clap 90S",
+  "desc": "90s R&B clap — 4 bursts + wash",
+  "file": "audio/clap-90s.wav",
+  "kb": 34.5
+ },
+ {
+  "category": "Drums",
+  "name": "Closed Hat",
+  "desc": "Filtered noise closed hat",
+  "file": "audio/closed-hat.wav",
+  "kb": 6.9
+ },
+ {
+  "category": "Drums",
+  "name": "Open Hat",
+  "desc": "Longer open hi-hat",
+  "file": "audio/open-hat.wav",
+  "kb": 34.5
+ },
+ {
+  "category": "Drums",
+  "name": "Hh Trap",
+  "desc": "Tight trap hi-hat — very short",
+  "file": "audio/hh-trap.wav",
+  "kb": 4.3
+ },
+ {
+  "category": "Drums",
+  "name": "Rim",
+  "desc": "Rim click — pitched transient",
+  "file": "audio/rim.wav",
+  "kb": 4.3
+ },
+ {
+  "category": "Drums",
+  "name": "Clave",
+  "desc": "Latin clave / wood tick",
+  "file": "audio/clave.wav",
+  "kb": 6.9
+ },
+ {
+  "category": "FX",
+  "name": "Riser",
+  "desc": "Rising noise + pitch sweep — build transition",
+  "file": "audio/riser.wav",
+  "kb": 344.6
+ },
+ {
+  "category": "FX",
+  "name": "Sub Drop",
+  "desc": "Descending sub drop — for drops and impacts",
+  "file": "audio/sub-drop.wav",
+  "kb": 129.2
+ },
+ {
+  "category": "FX",
+  "name": "Reverse Cymbal",
+  "desc": "Reverse cymbal riser — before the drop",
+  "file": "audio/reverse-cymbal.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "FX",
+  "name": "Vinyl Crackle",
+  "desc": "Vinyl crackle + hiss loop — lo-fi character",
+  "file": "audio/vinyl-crackle.wav",
+  "kb": 258.4
+ },
+ {
+  "category": "FX",
+  "name": "Impact",
+  "desc": "Cinematic boom + crack + tail impact",
+  "file": "audio/impact.wav",
+  "kb": 86.2
+ },
+ {
+  "category": "Signatures",
+  "name": "Wu-Tang Ice Cream Piano — Emaj7",
+  "desc": "Dusty RZA electric piano chord — mono, LP filter, prominent vinyl crackle, tape wobble. Straight off the SP-1200.",
+  "file": "audio/wutang-ice-cream-piano-Emaj7.wav",
+  "kb": 301.5
+ },
+ {
+  "category": "Signatures",
+  "name": "Neptunes Milkshake Pluck C5",
+  "desc": "Ultra-dry triangle pluck — no reverb, no delay, super short. The 'la la la' Neptunes signature.",
+  "file": "audio/neptunes-pluck-C5.wav",
+  "kb": 43.1
+ },
+ {
+  "category": "Signatures",
+  "name": "Neptunes Milkshake Pluck G4",
+  "desc": "Same patch, lower note — for melodic sequences and toplines.",
+  "file": "audio/neptunes-pluck-G4.wav",
+  "kb": 43.1
+ },
+ {
+  "category": "Signatures",
+  "name": "Neptunes Grindin Stab C3",
+  "desc": "Hollow narrow-pulse metallic stab — Clipse-era Neptunes minimalism.",
+  "file": "audio/neptunes-grindin-stab-C3.wav",
+  "kb": 30.2
+ },
+ {
+  "category": "Signatures",
+  "name": "Timbaland Water Drop",
+  "desc": "Signature pitched blip percussion — exotic Timbaland flavor for accent hits.",
+  "file": "audio/timbaland-water-drop.wav",
+  "kb": 25.9
+ },
+ {
+  "category": "Signatures",
+  "name": "Timbaland Vocal Pluck C5",
+  "desc": "Formant-based pluck with 'ah' vowel resonance and pitch bend — vocal-adjacent character.",
+  "file": "audio/timbaland-vocal-pluck-C5.wav",
+  "kb": 34.5
+ },
+ {
+  "category": "Signatures",
+  "name": "Timbaland Throat Click",
+  "desc": "Short bandpassed noise — mouth/throat percussion character.",
+  "file": "audio/timbaland-throat-click.wav",
+  "kb": 10.4
+ },
+ {
+  "category": "Signatures",
+  "name": "Dre G-Funk Kick",
+  "desc": "Deep West Coast kick — punchy click layered over sub thump, longer decay than trap.",
+  "file": "audio/dre-gfunk-kick.wav",
+  "kb": 51.7
+ },
+ {
+  "category": "Signatures",
+  "name": "Dre G-Funk Snare",
+  "desc": "Layered snare with 90s snap — two sine bodies + bandpassed noise + hard transient click.",
+  "file": "audio/dre-gfunk-snare.wav",
+  "kb": 27.6
+ },
+ {
+  "category": "Signatures",
+  "name": "Dre Whistle Lead E5",
+  "desc": "West Coast whistle synth — sine + subtle vibrato + light reverb.",
+  "file": "audio/dre-whistle-lead-E5.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "Signatures",
+  "name": "Storch Glass Piano Fm7",
+  "desc": "Bright glassy piano layered with FM bell — Storch's signature top-of-mix melody sound.",
+  "file": "audio/storch-glass-piano-Fm7.wav",
+  "kb": 258.4
+ },
+ {
+  "category": "Signatures",
+  "name": "Storch Orch Stab F3",
+  "desc": "Aggressive orchestral hit — sawtooth harmonic stack + cymbal-crack transient.",
+  "file": "audio/storch-orch-stab-F3.wav",
+  "kb": 43.1
+ },
+ {
+  "category": "Signatures",
+  "name": "Alchemist Lo-Fi Keys Dm9",
+  "desc": "Heavily filtered dusty chord — prominent vinyl crackle, tape wobble, warm saturation. Alfredo-era Alchemist aesthetic.",
+  "file": "audio/alchemist-lofi-keys-Dm9.wav",
+  "kb": 344.6
+ },
+ {
+  "category": "Signatures",
+  "name": "Ryan Leslie Wurly Cmaj9",
+  "desc": "Real Wurlitzer bark — 2:1 FM ratio with high index, tremolo, warm plate reverb.",
+  "file": "audio/ryan-leslie-wurly-Cmaj9.wav",
+  "kb": 301.5
+ },
+ {
+  "category": "Signatures",
+  "name": "Just Blaze Chop Ebmaj7",
+  "desc": "Filtered soul chord with faint horn stab layer — Roc-A-Fella era Just Blaze.",
+  "file": "audio/just-blaze-chop-Ebmaj7.wav",
+  "kb": 215.4
+ },
+ {
+  "category": "Signatures",
+  "name": "Kaytranada Stab Fmaj9",
+  "desc": "Warm filtered Rhodes chord with sidechain-pump envelope — Kaytranada's rhythmic stab signature.",
+  "file": "audio/kaytranada-stab-Fmaj9.wav",
+  "kb": 129.2
+ },
+ {
+  "category": "Signatures",
+  "name": "Kaytranada Funk Bass A1",
+  "desc": "Square+saw funk bass with envelope filter — snappy attack that opens then snaps closed.",
+  "file": "audio/kaytranada-bass-A1.wav",
+  "kb": 129.2
+ },
+ {
+  "category": "Signatures",
+  "name": "Southside 808 C1",
+  "desc": "Hard-clipped saturated 808 with pitch bend — 808 Mafia signature aggression.",
+  "file": "audio/southside-808-C1.wav",
+  "kb": 137.9
+ },
+ {
+  "category": "Signatures",
+  "name": "Tarantino 808 C1",
+  "desc": "Clean warm 808 with long tail and gentle pitch bend — TM88/Tarentino melodic 808.",
+  "file": "audio/tarantino-808-C1.wav",
+  "kb": 189.5
+ }
+]
